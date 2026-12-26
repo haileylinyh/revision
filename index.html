@@ -347,8 +347,12 @@ const MASTERY_META = {
   green: { label: "🟢 已掌握", cls: "b-green", next: "red" }
 };
 
+const FALLBACK_GAS_URL = "https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec";
+
 let APP = {
-  gasUrl: (window.STUDY_CONFIG && window.STUDY_CONFIG.GAS_API_URL) || "",
+  gasUrl: (window.STUDY_CONFIG && window.STUDY_CONFIG.GAS_API_URL && !window.STUDY_CONFIG.GAS_API_URL.includes("貼上"))
+    ? window.STUDY_CONFIG.GAS_API_URL
+    : (localStorage.getItem("study_gas_url") || (!FALLBACK_GAS_URL.includes("貼上") ? FALLBACK_GAS_URL : "")),
   secret: localStorage.getItem("study_secret") || "",
   identity: localStorage.getItem("study_identity") || "parent",
   students: ["Hailey", "Hayden"],
