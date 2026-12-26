@@ -288,7 +288,7 @@ function resolveInitialGasUrl() {
   if (cfg && !cfg.includes("貼上") && cfg.startsWith("https://")) return cfg.trim();
   const saved = localStorage.getItem("study_gas_url") || "";
   if (saved && saved.startsWith("https://")) return saved.trim();
-  return "";
+  return "https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec";
 }
 
 let APP = {
