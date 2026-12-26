@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hayden 小學溫習・To-Do & AI 錯題腦地圖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="config.js?v=4"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; background: #f3f5f9; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .mm-h-tree ul { position: relative; padding-left: 18px; border-left: 2px solid #cbd5e1; margin-left: 10px; }
+    .mm-h-tree li { position: relative; margin: 6px 0; }
+    .mm-h-tree li::before { content: ""; position: absolute; left: -18px; top: 12px; width: 14px; height: 2px; background: #cbd5e1; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 16px; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- 頂部設定提醒列（僅當未設定 config.js 時顯示） -->
+  <div id="setupUrlBar" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-2 text-sm">
+      <span class="font-bold text-amber-800">🔗 尚未讀取到 GAS 網址：</span>
+      <input id="gasUrlInput" type="url" placeholder="貼上 https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs" />
+      <button onclick="saveGasUrlManual()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold text-xs hover:bg-amber-700">儲存並連線</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">📚</div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900">Hayden 小學溫習・To-Do & AI 錯題腦地圖</h1>
+          <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+            <span id="statusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">⏳ 準備中...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="gradeSelect" onchange="onGradeChange()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+          <option value="P5">小五 (P5)</option>
+          <option value="P6">小六 (P6)</option>
+        </select>
+        <button onclick="loadAllData()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold">🔄 重新整理</button>
+        <select id="identitySelect" onchange="onIdentityChange()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800">
+          <option value="parent">👑 家長管理</option>
+          <option value="student">👤 我是 Hayden</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 學生分頁 + 5科膠囊 + 5大功能分頁 -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-1 pb-2.5 space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="studentTabsBar" class="flex items-center gap-1.5"></div>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <div id="subjectPillsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+
+      <div id="subViewTabsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 pt-2">
+        <button data-tab="records" onclick="switchSubView('records')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-indigo-600 text-white">📋 學習紀錄與溫習</button>
+        <button data-tab="todos" onclick="switchSubView('todos')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
+          ✅ 家課 / 測驗 To-Do <span id="todoPendingBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500 text-white">0</span>
+        </button>
+        <button data-tab="mindmap" onclick="switchSubView('mindmap')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">🗺️ 溫習腦地圖</button>
+        <button data-tab="audit" onclick="switchSubView('audit')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">🔍 AI 進度審視</button>
+        <button data-tab="quiz" onclick="switchSubView('quiz')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">📝 針對性 Quiz 卷</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+
+    <!-- 方案 A：緊湊型・左右並排＋可收合今日看板 -->
+    <section id="todayDualBoard" class="space-y-1.5">
+      <!-- 迷你頂部收合控制條 -->
+      <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-bold text-slate-700">📋 今日看板</span>
+          <span id="dualBoardSummaryText" class="text-[11px] text-slate-500 font-medium">🎯 重點 0 ｜ 📌 待辦 0 項</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openTodoDiaryModal()" class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-semibold">📷 拍手冊</button>
+          <button id="btnToggleDualBoard" onclick="toggleDualBoard()" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">▾ 收合</button>
+        </div>
+      </div>
+
+      <!-- 左右雙拼主體（sm 以上固定左 5 : 右 7 並排） -->
+      <div id="dualBoardGrid" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <!-- 左邊：縮小版核心溫習重點 -->
+        <div class="sm:col-span-5 bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-xl p-2.5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold">🎯 核心溫習重點</span>
+              <span id="focusSubjTag" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 font-semibold">數學</span>
+            </div>
+            <button onclick="openFocusModal()" class="text-[10px] px-2 py-0.5 rounded-md bg-white/20 hover:bg-white/30 font-semibold">+ 編輯</button>
+          </div>
+          <div id="compactFocusList" class="space-y-1 text-[11px]"></div>
+          <div id="compactFocusEmpty" class="text-[11px] text-indigo-100/90 py-0.5">
+            暫未設定，按「+ 編輯」或由 AI 審視釘選。
+          </div>
+        </div>
+
+        <!-- 右邊：最近未完成家課 / 測驗（可直接打勾） -->
+        <div class="sm:col-span-7 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-800">📌 近期未完成家課 / 測驗</span>
+              <span id="compactTodoCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 font-bold border border-rose-200">0 項</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="openTodoFormModal()" class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold">+ 手動加</button>
+              <button onclick="switchSubView('todos')" class="text-[10px] px-2 py-0.5 rounded-md text-indigo-600 hover:bg-indigo-50 font-bold">全部 ➔</button>
+            </div>
+          </div>
+          <div id="compactTodoList" class="space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- 分頁 1：學習紀錄與溫習（含多模態/批次錄音上載） -->
+    <!-- ===================================== -->
+    <div id="viewRecords" class="space-y-4">
+      <!-- 搜尋與操作工具列 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <input id="searchInput" oninput="renderRecordsView()" type="search" placeholder="🔍 搜尋關鍵字、單元、錯題..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48 sm:w-64 bg-slate-50" />
+          <select id="entryTypeFilter" onchange="renderRecordsView()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white">
+            <option value="">全部類型</option>
+            <option value="daily_voice">🎙️ 每日語音</option>
+            <option value="homework">📝 功課/工作紙</option>
+            <option value="test_paper">💯 測驗/考試卷</option>
+            <option value="syllabus">📚 學校範圍</option>
+          </select>
+          <label class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 cursor-pointer px-2 py-1 rounded-lg bg-amber-50 border border-amber-200">
+            <input id="starOnlyChk" type="checkbox" onchange="renderRecordsView()" class="accent-amber-500" /> 🌟 只看精選
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="openRecordEditModal()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold">+ 手動建紀錄</button>
+          <button onclick="openSyllabusModal()" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">📄 匯入學校範圍</button>
+          <div class="inline-flex rounded-xl border border-slate-200 overflow-hidden text-xs">
+            <button id="btnToggleTable" onclick="setRecordLayout('table')" class="px-2.5 py-1.5 bg-indigo-600 text-white font-semibold">紀錄表</button>
+            <button id="btnToggleCards" onclick="setRecordLayout('cards')" class="px-2.5 py-1.5 bg-white text-slate-600 font-semibold">卡片</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 多模態上載區（保留批次錄音上載 + 多圖/PDF + 單段錄音自動拆多科） -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-bold text-sm text-slate-900">📥 上傳功課 / 測驗卷 / 語音總結（單段錄音支援一次講多科，AI 自動分拆）</h2>
+            <p class="text-xs text-slate-500">可選取多張功課相片或 PDF，亦可一次選取多個錄音檔做「批次語音分析」</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="uploadSubjectSelect" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+              <option value="Auto">🤖 AI 自動分科（可講多科）</option>
+              <option value="中國語文">📖 中國語文</option>
+              <option value="英文">🔤 英文</option>
+              <option value="數學">🔢 數學</option>
+              <option value="人文">🌏 人文</option>
+              <option value="科學">🔬 科學</option>
+            </select>
+            <select id="uploadEntryTypeSelect" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+              <option value="">🤖 類型自動判斷</option>
+              <option value="daily_voice">🎙️ 每日語音總結</option>
+              <option value="homework">📝 功課 / 工作紙</option>
+              <option value="test_paper">💯 測驗 / 考試卷</option>
+            </select>
+            <input id="uploadScoreInput" type="text" placeholder="分數(如 84/100)" class="w-28 text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- 左：選檔 + 批次錄音 + 現場錄音 -->
+          <div class="md:col-span-5 space-y-2.5">
+            <label class="block border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/40 rounded-xl p-3 text-center cursor-pointer transition">
+              <input id="multiFileInput" type="file" accept="image/*,application/pdf,audio/*,.m4a,.mp3,.wav" multiple onchange="handleMultiFilePick(event)" class="hidden" />
+              <div class="text-xs font-bold text-indigo-700">📷 選取相片 / PDF / 多個錄音檔</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">圖片自動壓縮上傳，音檔自動加入批次佇列</div>
+            </label>
+
+            <div id="filePreviewList" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- 保留原本「批次上載聲檔」功能 -->
+            <div id="batchAudioBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-800">📦 批次語音佇列</span>
+                <button onclick="clearBatchAudio()" class="text-[11px] text-amber-700 underline">清空</button>
+              </div>
+              <div id="batchAudioList" class="space-y-1 max-h-32 overflow-y-auto text-xs"></div>
+              <button id="btnRunBatchAudio" onclick="runBatchAudioQueue()" class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">🚀 批次語音逐個分析存檔</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnLiveMic" onclick="toggleLiveMic()" class="flex-1 py-1.5 px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">🎙️ 現場錄音</button>
+              <button id="btnSpeechText" onclick="toggleSpeechToText()" class="flex-1 py-1.5 px-2.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">🗣️ 廣東話轉文字</button>
+            </div>
+            <div id="liveMicStatus" class="hidden text-[11px] text-rose-600 font-bold text-center animate-pulse">● 錄音中... 按一下停止並準備分析</div>
+          </div>
+
+          <!-- 右：文字/語音引導框 + 分析送出 -->
+          <div class="md:col-span-7 flex flex-col justify-between gap-2">
+            <textarea id="manualTextInput" rows="4" placeholder="💡 可直接打字、貼上老師評語、或配合相片寫補充說明：&#10;• 今天學了什麼內容？&#10;• 我掌握了什麼？&#10;• 還有什麼未掌握／常犯錯？" class="w-full rounded-xl border border-slate-200 p-3 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">支援 iPhone 捷徑背景分享自動入庫</span>
+              <button id="btnAnalyzeSave" onclick="submitAnalyze()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">✨ AI 分析並存檔</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 紀錄顯示容器（表格 / 卡片） -->
+      <div id="recordsTableWrap" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm"></div>
+      <div id="recordsCardsWrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- 分頁 2：家課 / 測驗 To-Do 完整管理頁 -->
+    <!-- ===================================== -->
+    <div id="viewTodos" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">✅ 家課與測驗 To-Do 清單</h2>
+          <p class="text-xs text-slate-500">每天拍家課冊自動建立（含幾星期後測驗與範圍），亦支援隨時手動增刪修改與直接打勾</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="todoFilterStatus" onchange="renderTodosView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="all">全部狀態</option>
+            <option value="pending" selected>⏳ 未完成</option>
+            <option value="done">✅ 已完成</option>
+          </select>
+          <select id="todoFilterType" onchange="renderTodosView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="">全部類型</option>
+            <option value="homework">📝 家課</option>
+            <option value="test">⏰ 測驗 / 默書</option>
+            <option value="revision">📖 溫習任務</option>
+          </select>
+          <button onclick="openTodoDiaryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📷 拍家課冊自動建 To-Do</button>
+          <button onclick="openTodoFormModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ 手動新增 To-Do</button>
+        </div>
+      </div>
+
+      <div id="todoFullList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- 分頁 3：溫習腦地圖 -->
+    <!-- ===================================== -->
+    <div id="viewMindMap" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-base text-slate-900">🗺️ 學科溫習腦地圖</h2>
+          <span id="mmSubjectBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">數學</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="mmFilterMode" onchange="renderMindMapView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="all">全部狀態（紅/黃/綠）</option>
+            <option value="red">🔴 只看未掌握 & 常犯錯</option>
+            <option value="scope">🎯 只看學校考試範圍</option>
+          </select>
+          <select id="mmViewMode" onchange="renderMindMapView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="tree">🌳 課程樹展開</option>
+            <option value="horizontal">🗺️ 橫向全覽</option>
+            <option value="mistakes">🚨 錯題熱區匯總</option>
+          </select>
+          <button onclick="runBackfillMindMap()" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">🔄 AI 補全歷史腦地圖</button>
+        </div>
+      </div>
+
+      <div id="mmContainer" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- 分頁 4：AI 進度審視 & 學校課程範圍 -->
+    <!-- ===================================== -->
+    <div id="viewAudit" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">🔍 AI 進度審視：<span id="auditSubjectLabel" class="text-indigo-600">數學</span></h2>
+          <p class="text-xs text-slate-500">結合「香港 EDB 框架 × 學校範圍 × 測驗成績 × 未完成 To-Do」，找出盲點與弱項</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openSyllabusModal()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold">📄 拍學校範圍導入</button>
+          <button onclick="runSyncEdb()" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold">🌐 查閱最新 EDB 課題</button>
+          <button onclick="runAiAudit()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ 立即 AI 審視進度</button>
+        </div>
+      </div>
+
+      <div id="auditContentBox" class="space-y-4"></div>
+      <div id="curriculumListBox" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- 分頁 5：針對性 Quiz / 試卷生成器 -->
+    <!-- ===================================== -->
+    <div id="viewQuiz" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">📝 針對性 Quiz / 試卷生成器</h2>
+          <p class="text-xs text-slate-500">專門抽出腦地圖裡的「🔴 未掌握」與歷史錯題出題，答對後自動升級為 🟢 已掌握！</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="quizFocusMode" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="weaknesses">🎯 專攻已知常犯錯 & 未掌握 (🔴)</option>
+            <option value="school_scope">📚 學校及測驗範圍綜合模擬卷</option>
+          </select>
+          <select id="quizCountSelect" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="5">5 題（快速練習）</option>
+            <option value="8" selected>8 題（標準溫習）</option>
+            <option value="12">12 題（完整小測）</option>
+          </select>
+          <button onclick="generateNewQuiz()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ 生成溫習 Quiz</button>
+        </div>
+      </div>
+
+      <div id="quizListBox" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ================= Modals ================= -->
+
+  <!-- Modal 1: 拍家課冊自動建 To-Do -->
+  <div id="todoDiaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">📷 拍家課冊 / 測驗通告自動建 To-Do</h3>
+        <button onclick="closeModal('todoDiaryModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">可拍多張手冊照片，AI 會自動辨識每項功課、3 星期後的測驗日期 (Deadline) 及考試範圍！</p>
+      <label class="block border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-4 text-center cursor-pointer">
+        <input id="diaryFileInput" type="file" accept="image/*,application/pdf" multiple onchange="handleDiaryFilePick(event)" class="hidden" />
+        <span class="text-xs font-bold text-emerald-700">📸 點擊拍照或選取家課冊相片 / PDF</span>
+      </label>
+      <div id="diaryFilePreview" class="flex flex-wrap gap-1.5"></div>
+      <textarea id="diaryTextInput" rows="3" placeholder="（選填）亦可直接貼上學校電子通告文字，例如：3星期後星期五數學測驗考分數除法..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs"></textarea>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('todoDiaryModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
+        <button onclick="submitDiaryToTodos()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✨ AI 拆解建立 To-Do</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: 手動新增 / 修改 To-Do -->
+  <div id="todoFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="todoFormTitle" class="font-bold text-base">+ 新增待辦事項</h3>
+        <button onclick="closeModal('todoFormModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <input id="tfId" type="hidden" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">科目</label>
+          <select id="tfSubject" class="w-full rounded-xl border border-slate-200 p-2 text-xs">
+            <option value="中國語文">中國語文</option><option value="英文">英文</option>
+            <option value="數學">數學</option><option value="人文">人文</option><option value="科學">科學</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">類型</label>
+          <select id="tfType" class="w-full rounded-xl border border-slate-200 p-2 text-xs">
+            <option value="homework">📝 日常家課</option>
+            <option value="test">⏰ 測驗 / 默書</option>
+            <option value="revision">📖 溫習任務</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">標題 *</label>
+        <input id="tfTitle" type="text" placeholder="例如：數學練習冊 P.12-14 或 英文單元小測" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">範圍 / 備註</label>
+        <textarea id="tfScope" rows="2" placeholder="例如：考第4至6課分數除法及應用題" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Deadline 截止日期 *</label>
+          <input id="tfDueDate" type="date" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">完成狀態</label>
+          <select id="tfStatus" class="w-full rounded-xl border border-slate-200 p-2 text-xs">
+            <option value="pending">⏳ 未完成</option>
+            <option value="done">✅ 已完成</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('todoFormModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
+        <button onclick="saveTodoForm()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: 匯入學校範圍 -->
+  <div id="syllabusModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">📄 匯入學校教學／考試範圍</h3>
+        <button onclick="closeModal('syllabusModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <input id="sylTermInput" type="text" placeholder="學期或考試名稱（例如：P5 上學期考試）" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <label class="block border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-xl p-4 text-center cursor-pointer">
+        <input id="sylFileInput" type="file" accept="image/*,application/pdf" multiple onchange="handleSylFilePick(event)" class="hidden" />
+        <span class="text-xs font-bold text-indigo-700">📸 拍照或選取學校範圍紙 / 課本目錄</span>
+      </label>
+      <div id="sylFilePreview" class="flex flex-wrap gap-1.5"></div>
+      <textarea id="sylTextInput" rows="3" placeholder="或直接輸入範圍課題文字..." class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('syllabusModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
+        <button onclick="submitSyllabus()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">✨ 匯入目前科目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: 編輯 Top 3 核心重點 -->
+  <div id="focusModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">🎯 設定 Top 3 核心溫習重點</h3>
+        <button onclick="closeModal('focusModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <select id="focusSubjectSelect" onchange="loadFocusModalFields()" class="w-full rounded-xl border border-slate-200 p-2 text-xs font-bold">
+        <option value="中國語文">中國語文</option><option value="英文">英文</option>
+        <option value="數學">數學</option><option value="人文">人文</option><option value="科學">科學</option>
+      </select>
+      <input id="focusInput1" type="text" placeholder="第 1 焦點（例如：分數除法記得倒數）" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <input id="focusInput2" type="text" placeholder="第 2 焦點" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <input id="focusInput3" type="text" placeholder="第 3 焦點" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('focusModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
+        <button onclick="saveFocusModal()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">儲存焦點</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: 手動新增 / 修改學習紀錄 -->
+  <div id="recordEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-2.5 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="recFormTitle" class="font-bold text-base">+ 手動建立學習紀錄</h3>
+        <button onclick="closeModal('recordEditModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <input id="rfId" type="hidden" />
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <input id="rfDate" type="date" class="rounded-xl border border-slate-200 p-2 text-xs" />
+        <select id="rfSubject" class="rounded-xl border border-slate-200 p-2 text-xs">
+          <option value="中國語文">中國語文</option><option value="英文">英文</option>
+          <option value="數學">數學</option><option value="人文">人文</option><option value="科學">科學</option>
+        </select>
+        <select id="rfEntryType" class="rounded-xl border border-slate-200 p-2 text-xs">
+          <option value="daily_voice">每日溫習</option><option value="homework">功課工作紙</option>
+          <option value="test_paper">測驗試卷</option><option value="syllabus">學校範圍</option>
+        </select>
+        <input id="rfScore" type="text" placeholder="分數(選填)" class="rounded-xl border border-slate-200 p-2 text-xs" />
+      </div>
+      <input id="rfSummary" type="text" placeholder="一句話總結 *" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <textarea id="rfLearned" rows="2" placeholder="今天學了什麼（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      <textarea id="rfMastered" rows="2" placeholder="我掌握了（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      <textarea id="rfUnmastered" rows="2" placeholder="未掌握 / 常犯錯（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      <textarea id="rfTakeaways" rows="2" placeholder="溫習重點筆記（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      <input id="rfNextFocus" type="text" placeholder="下次集中改善重點" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('recordEditModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
+        <button onclick="saveRecordForm()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">儲存紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: 互動做 Quiz / 批改 / 列印 -->
+  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b pb-2.5">
+        <div>
+          <h3 id="qmTitle" class="font-bold text-base text-slate-900">溫習 Quiz</h3>
+          <div id="qmMeta" class="text-xs text-slate-500 mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="printCurrentQuiz()" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">🖨️ 列印 A4 試卷</button>
+          <button onclick="closeModal('quizModal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+        </div>
+      </div>
+
+      <div id="qmResultBox" class="hidden"></div>
+      <div id="qmQuestionsBox" class="space-y-3"></div>
+
+      <div class="border-t pt-3 flex flex-wrap items-center justify-between gap-2">
+        <label class="text-xs text-indigo-700 font-semibold cursor-pointer bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
+          <input id="qmPhotoInput" type="file" accept="image/*" multiple onchange="handleQuizPhotoPick(event)" class="hidden" />
+          📷 選填：拍手寫計算紙一併讓 AI 批改
+        </label>
+        <div id="qmPhotoPreview" class="text-[11px] text-slate-500"></div>
+        <button id="btnSubmitQuiz" onclick="submitQuizAnswers()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ 交卷由 AI 批改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: 分享連結 -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">🔗 老師 / 導師分享連結</h3>
+        <button onclick="closeModal('shareModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <input id="shareLinkOutput" type="text" readonly class="w-full rounded-xl border border-slate-200 p-2 text-xs bg-slate-50" />
+      <div class="flex justify-end gap-2">
+        <button onclick="copyShareLink()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">複製連結</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 列印專區 -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- Toast & Loading -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center">
+    <div class="bg-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+      <span id="loadingText" class="text-xs font-bold text-slate-700">AI 處理中，請稍候...</span>
+    </div>
+  </div>
+
+<!-- ===== 第 3 批到此為止（請接著貼上第 4 批在下方）===== -->
+  <script>
+// ==========================================
+// 1. 全域狀態與初始設定
+// ==========================================
+const SUBJECTS = ["中國語文", "英文", "數學", "人文", "科學"];
+const SUBJECT_ICONS = {
+  "中國語文": "📖",
+  "英文": "🔤",
+  "數學": "🔢",
+  "人文": "🌏",
+  "科學": "🔬"
+};
+const ENTRY_LABELS = {
+  "daily_voice": "🎙️ 每日語音",
+  "homework": "📝 功課/工作紙",
+  "test_paper": "💯 測驗/考試卷",
+  "syllabus": "📚 學校範圍"
+};
+
+const APP = {
+  gasUrl: "",
+  isShareMode: false,
+  shareStudent: "",
+  students: ["Hayden"],
+  currentStudent: "Hayden",
+  currentSubject: "全部",
+  currentGrade: localStorage.getItem("study_grade") || "P5",
+  identity: localStorage.getItem("study_identity") || "parent",
+  subView: "records",
+  recordLayout: "table",
+  frameworks: {},
+  records: [],
+  studentHubs: {},
+  curriculum: [],
+  quizzes: [],
+  todos: [],
+  // 上載暫存
+  selectedFiles: [],      // 圖片 / PDF
+  batchAudioQueue: [],    // 批次語音檔
+  diaryFiles: [],
+  sylFiles: [],
+  quizPhotos: [],
+  activeQuizId: null,
+  // 現場錄音 / 轉文字
+  mediaRecorder: null,
+  liveChunks: [],
+  speechRec: null
+};
+
+function resolveInitialGasUrl() {
+  const cfg = (window.STUDY_CONFIG && window.STUDY_CONFIG.GAS_API_URL) || "";
+  if (cfg && !cfg.includes("貼上") && cfg.startsWith("https://")) return cfg.trim();
+  const saved = localStorage.getItem("study_gas_url") || "";
+  if (saved && saved.startsWith("https://")) return saved.trim();
+  return "https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec";
+}
+
+function saveGasUrlManual() {
+  const val = (document.getElementById("gasUrlInput").value || "").trim();
+  if (!val.startsWith("https://")) return showToast("請貼上正確的 https://.../exec 網址");
+  localStorage.setItem("study_gas_url", val);
+  APP.gasUrl = val;
+  document.getElementById("setupUrlBar").classList.add("hidden");
+  loadAllData();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("gradeSelect").value = APP.currentGrade;
+  document.getElementById("identitySelect").value = APP.identity;
+  APP.gasUrl = resolveInitialGasUrl();
+  if (!APP.gasUrl) {
+    document.getElementById("setupUrlBar").classList.remove("hidden");
+    setStatus("請先設定 API 網址", "amber");
+    return;
+  }
+  loadAllData();
+});
+
+// ==========================================
+// 2. 工具函式（API / 壓縮 / 日期 / Toast）
+// ==========================================
+function setStatus(text, tone = "slate") {
+  const el = document.getElementById("statusBadge");
+  const styles = {
+    slate: "bg-slate-100 text-slate-600",
+    green: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+    amber: "bg-amber-50 text-amber-700 border border-amber-200",
+    red: "bg-rose-50 text-rose-700 border border-rose-200"
+  };
+  el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold " + (styles[tone] || styles.slate);
+  el.textContent = text;
+}
+
+function showLoading(text = "AI 處理中，請稍候...") {
+  document.getElementById("loadingText").textContent = text;
+  document.getElementById("loadingOverlay").classList.remove("hidden");
+}
+function hideLoading() {
+  document.getElementById("loadingOverlay").classList.add("hidden");
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const box = document.getElementById("toastBox");
+  box.textContent = msg;
+  box.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function formatDeadlineBadge(dueDate, status) {
+  if (status === "done") return `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">✅ 已完成</span>`;
+  if (!dueDate) return `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px]">無期限</span>`;
+  const now = new Date(todayStr() + "T00:00:00");
+  const due = new Date(dueDate + "T00:00:00");
+  const diffDays = Math.round((due - now) / 86400000);
+  const shortD = dueDate.slice(5).replace("-", "/");
+  if (diffDays < 0) return `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">🔴 過期 ${Math.abs(diffDays)} 天 (${shortD})</span>`;
+  if (diffDays === 0) return `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">🔴 今日到期</span>`;
+  if (diffDays === 1) return `<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 text-[10px] font-bold">🟠 明天到期</span>`;
+  if (diffDays <= 5) return `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">🟠 剩 ${diffDays} 天 (${shortD})</span>`;
+  return `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">🗓️ ${shortD} (剩 ${diffDays} 天)</span>`;
+}
+
+async function apiGet(params = {}) {
+  if (!APP.gasUrl) throw new Error("尚未設定 GAS 網址");
+  const qs = new URLSearchParams(params).toString();
+  const url = APP.gasUrl + (qs ? "?" + qs : "");
+  const res = await fetch(url);
+  return await res.json();
+}
+
+async function apiPost(payload = {}) {
+  if (!APP.gasUrl) throw new Error("尚未設定 GAS 網址");
+  const res = await fetch(APP.gasUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+function fileToBase64Compressed(file) {
+  return new Promise((resolve, reject) => {
+    if (file.type && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          resolve({
+            fileName: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+            mimeType: "image/jpeg",
+            base64: dataUrl.split(",")[1],
+            previewUrl: dataUrl
+          });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const res = String(e.target.result || "");
+        resolve({
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          base64: res.includes(",") ? res.split(",")[1] : res,
+          previewUrl: ""
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    }
+  });
+}
+
+// ==========================================
+// 3. 載入資料 & 頂部導航切換
+// ==========================================
+async function loadAllData() {
+  try {
+    setStatus("⏳ 同步資料中...", "amber");
+    const params = new URLSearchParams(window.location.search);
+    const req = {};
+    if (params.get("mode") === "share" || params.get("mode") === "coach") {
+      req.mode = "share";
+      req.student = params.get("student") || "Hayden";
+      req.ids = params.get("ids") || "";
+      req.sig = params.get("sig") || "";
+    }
+    const data = await apiGet(req);
+    if (!data.ok) throw new Error(data.error || "載入失敗");
+
+    APP.isShareMode = Boolean(data.isShareMode);
+    APP.students = data.students && data.students.length ? data.students : ["Hayden"];
+    if (APP.students.indexOf(APP.currentStudent) === -1) APP.currentStudent = APP.students[0];
+    APP.frameworks = data.frameworks || {};
+    APP.records = data.records || [];
+    APP.studentHubs = data.studentHubs || {};
+    APP.curriculum = data.curriculum || [];
+    APP.quizzes = data.quizzes || [];
+    APP.todos = data.todos || [];
+
+    if (APP.isShareMode) {
+      document.getElementById("todayDualBoard").classList.add("hidden");
+    }
+
+    setStatus(`🟢 已連線 (${APP.currentStudent})`, "green");
+    renderAll();
+  } catch (err) {
+    setStatus("🔴 連線失敗", "red");
+    showToast("載入失敗：" + err.message);
+  }
+}
+
+function onGradeChange() {
+  APP.currentGrade = document.getElementById("gradeSelect").value;
+  localStorage.setItem("study_grade", APP.currentGrade);
+  renderAll();
+}
+
+function onIdentityChange() {
+  APP.identity = document.getElementById("identitySelect").value;
+  localStorage.setItem("study_identity", APP.identity);
+  renderAll();
+}
+
+function selectStudent(stu) {
+  APP.currentStudent = stu;
+  setStatus(`🟢 已連線 (${APP.currentStudent})`, "green");
+  renderAll();
+}
+
+function selectSubject(subj) {
+  APP.currentSubject = subj;
+  if (subj !== "全部") {
+    const upSel = document.getElementById("uploadSubjectSelect");
+    if (upSel) upSel.value = subj;
+  }
+  renderAll();
+}
+
+function switchSubView(tab) {
+  APP.subView = tab;
+  ["records", "todos", "mindmap", "audit", "quiz"].forEach(k => {
+    const mapId = { records: "viewRecords", todos: "viewTodos", mindmap: "viewMindMap", audit: "viewAudit", quiz: "viewQuiz" }[k];
+    document.getElementById(mapId).classList.toggle("hidden", k !== tab);
+  });
+  document.querySelectorAll(".subtab-btn").forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.className = "subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap " +
+      (active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+  });
+  renderCurrentSubView();
+}
+
+function renderAll() {
+  renderTopBars();
+  renderCompactTodayBoard();
+  renderCurrentSubView();
+}
+
+function renderCurrentSubView() {
+  if (APP.subView === "records") renderRecordsView();
+  else if (APP.subView === "todos") renderTodosView();
+  else if (APP.subView === "mindmap") renderMindMapView();
+  else if (APP.subView === "audit") renderAuditView();
+  else if (APP.subView === "quiz") renderQuizView();
+}
+
+function renderTopBars() {
+  const sBar = document.getElementById("studentTabsBar");
+  sBar.innerHTML = APP.students.map(stu => {
+    const active = stu === APP.currentStudent;
+    return `<button onclick="selectStudent('${escapeHtml(stu)}')" class="px-3 py-1 rounded-xl text-xs font-bold ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">👤 ${escapeHtml(stu)}</button>`;
+  }).join("");
+
+  const pBar = document.getElementById("subjectPillsBar");
+  const list = ["全部", ...SUBJECTS];
+  pBar.innerHTML = list.map(subj => {
+    const active = subj === APP.currentSubject;
+    const icon = subj === "全部" ? "📚" : (SUBJECT_ICONS[subj] || "");
+    const label = subj === "全部" ? "全部科目" : subj;
+    return `<button onclick="selectSubject('${escapeHtml(subj)}')" class="px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap ${active ? "bg-indigo-100 text-indigo-800 border border-indigo-300" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"}">${icon} ${escapeHtml(label)}</button>`;
+  }).join("");
+
+  const pendingCount = APP.todos.filter(t => t.student === APP.currentStudent && t.status === "pending").length;
+  document.getElementById("todoPendingBadge").textContent = pendingCount;
+}
+
+// ==========================================
+// 4. 方案 A：左右並排＋可收合今日看板
+// ==========================================
+function applyDualBoardCollapse() {
+  const collapsed = localStorage.getItem("study_board_collapsed") === "1";
+  const grid = document.getElementById("dualBoardGrid");
+  const btn = document.getElementById("btnToggleDualBoard");
+  if (grid) grid.classList.toggle("hidden", collapsed);
+  if (btn) btn.textContent = collapsed ? "▸ 展開" : "▾ 收合";
+}
+
+function toggleDualBoard() {
+  const cur = localStorage.getItem("study_board_collapsed") === "1";
+  localStorage.setItem("study_board_collapsed", cur ? "0" : "1");
+  applyDualBoardCollapse();
+}
+
+function getActiveSubjectForHub() {
+  return APP.currentSubject === "全部" ? "數學" : APP.currentSubject;
+}
+
+function getSubHub(student, subject) {
+  const root = APP.studentHubs[student] || {};
+  const subs = root.subjects || {};
+  return subs[subject] || { pinned_focus: [], mindmap_overrides: { mastery_map: {}, pinned_points: [] }, ai_audit: null };
+}
+
+function renderCompactTodayBoard() {
+  if (APP.isShareMode) return;
+  applyDualBoardCollapse();
+
+  const targetSubj = getActiveSubjectForHub();
+  document.getElementById("focusSubjTag").textContent = targetSubj;
+
+  const hub = getSubHub(APP.currentStudent, targetSubj);
+  const focuses = (hub.pinned_focus || []).filter(Boolean).slice(0, 3);
+  const fList = document.getElementById("compactFocusList");
+  const fEmpty = document.getElementById("compactFocusEmpty");
+
+  if (focuses.length > 0) {
+    fList.innerHTML = focuses.map((f, i) =>
+      `<div class="bg-white/15 rounded-lg px-2 py-1 flex items-center gap-1.5">
+        <span class="font-bold text-amber-200">${i + 1}.</span>
+        <span class="truncate">${escapeHtml(f)}</span>
+      </div>`
+    ).join("");
+    fEmpty.classList.add("hidden");
+  } else {
+    fList.innerHTML = "";
+    fEmpty.classList.remove("hidden");
+  }
+
+  // 右邊：最近未完成家課 / 測驗（可直接打勾）
+  const pending = APP.todos.filter(t =>
+    t.student === APP.currentStudent &&
+    t.status === "pending" &&
+    (APP.currentSubject === "全部" || t.subject === APP.currentSubject)
+  );
+
+  const sumEl = document.getElementById("dualBoardSummaryText");
+  if (sumEl) sumEl.textContent = `🎯 重點 ${focuses.length} ｜ 📌 待辦 ${pending.length} 項`;
+
+  document.getElementById("compactTodoCount").textContent = `${pending.length} 項待辦`;
+  const box = document.getElementById("compactTodoList");
+
+  if (pending.length === 0) {
+    box.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">🎉 太棒了！目前沒有未完成的家課或測驗。</div>`;
+    return;
+  }
+
+  box.innerHTML = pending.slice(0, 4).map(t => {
+    const icon = SUBJECT_ICONS[t.subject] || "📘";
+    const typeTag = t.todo_type === "test" ? "⏰測驗" : (t.todo_type === "revision" ? "📖溫習" : "📝家課");
+    return `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-slate-100 hover:bg-slate-50">
+      <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+        <input type="checkbox" onchange="toggleTodo('${escapeHtml(t.id)}')" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
+        <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 font-semibold shrink-0">${icon} ${escapeHtml(t.subject)}</span>
+        <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.title)}</span>
+        ${t.scope ? `<span class="text-[11px] text-slate-400 truncate hidden sm:inline">(${escapeHtml(t.scope)})</span>` : ""}
+      </label>
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="text-[10px] text-slate-500 hidden md:inline">${typeTag}</span>
+        ${formatDeadlineBadge(t.due_date, t.status)}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ==========================================
+// 5. To-Do List 完整管理（拍照自動建 + 手動增刪改 + 打勾）
+// ==========================================
+function renderTodosView() {
+  const statusF = document.getElementById("todoFilterStatus").value;
+  const typeF = document.getElementById("todoFilterType").value;
+
+  const list = APP.todos.filter(t => {
+    if (t.student !== APP.currentStudent) return false;
+    if (APP.currentSubject !== "全部" && t.subject !== APP.currentSubject) return false;
+    if (statusF !== "all" && t.status !== statusF) return false;
+    if (typeF && t.todo_type !== typeF) return false;
+    return true;
+  });
+
+  const box = document.getElementById("todoFullList");
+  if (list.length === 0) {
+    box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">沒有符合條件的待辦事項。你可以按右上角「📷 拍家課冊自動建 To-Do」或「+ 手動新增」！</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(t => {
+    const isDone = t.status === "done";
+    const icon = SUBJECT_ICONS[t.subject] || "📘";
+    const typeLabel = t.todo_type === "test" ? "⏰ 測驗/考試" : (t.todo_type === "revision" ? "📖 溫習任務" : "📝 家課");
+    return `<div class="bg-white rounded-2xl border ${isDone ? "border-slate-100 opacity-70" : "border-slate-200"} p-3.5 shadow-sm flex flex-wrap items-start justify-between gap-3">
+      <div class="flex items-start gap-3 flex-1 min-w-[240px]">
+        <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleTodo('${escapeHtml(t.id)}')" class="w-5 h-5 mt-0.5 accent-emerald-600 cursor-pointer shrink-0" />
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold">${icon} ${escapeHtml(t.subject)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${typeLabel}</span>
+            ${formatDeadlineBadge(t.due_date, t.status)}
+            <span class="text-[11px] text-slate-400">截止：${escapeHtml(t.due_date || "-")}</span>
+          </div>
+          <div class="text-sm font-bold ${isDone ? "line-through text-slate-400" : "text-slate-900"}">${escapeHtml(t.title)}</div>
+          ${t.scope ? `<div class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">📌 範圍：${escapeHtml(t.scope)}</div>` : ""}
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        ${t.attachment_url ? `<a href="${escapeHtml(t.attachment_url)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100">🖼️ 手冊原圖</a>` : ""}
+        <button onclick="openTodoFormModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">✏️ 修改</button>
+        <button onclick="deleteTodo('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">🗑️ 刪除</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function toggleTodo(id) {
+  const target = APP.todos.find(t => t.id === id);
+  if (!target) return;
+  const nextStatus = target.status === "done" ? "pending" : "done";
+  target.status = nextStatus; // 樂觀更新讓打勾零延遲
+  renderTopBars();
+  renderCompactTodayBoard();
+  if (APP.subView === "todos") renderTodosView();
+
+  try {
+    const res = await apiPost({ action: "toggleTodo", id: id, status: nextStatus });
+    if (res.ok && res.todos) {
+      APP.todos = res.todos;
+      renderAll();
+      showToast(nextStatus === "done" ? "✅ 已完成一項待辦！" : "↩️ 已恢復為未完成");
+    }
+  } catch (err) {
+    showToast("更新狀態失敗：" + err.message);
+    loadAllData();
+  }
+}
+
+async function deleteTodo(id) {
+  if (!confirm("確定刪除此待辦事項？")) return;
+  try {
+    showLoading("刪除中...");
+    const res = await apiPost({ action: "deleteTodo", id: id });
+    hideLoading();
+    if (!res.ok) throw new Error(res.error);
+    APP.todos = res.todos || [];
+    renderAll();
+    showToast("🗑️ 已刪除待辦");
+  } catch (err) {
+    hideLoading();
+    showToast("刪除失敗：" + err.message);
+  }
+}
+
+function openTodoDiaryModal() {
+  APP.diaryFiles = [];
+  document.getElementById("diaryFilePreview").innerHTML = "";
+  document.getElementById("diaryTextInput").value = "";
+  document.getElementById("todoDiaryModal").classList.remove("hidden");
+}
+
+async function handleDiaryFilePick(event) {
+  const files = Array.from(event.target.files || []);
+  for (const f of files) {
+    APP.diaryFiles.push(await fileToBase64Compressed(f));
+  }
+  event.target.value = "";
+  document.getElementById("diaryFilePreview").innerHTML = APP.diaryFiles.map((f, idx) =>
+    `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold">📎 ${escapeHtml(f.fileName)} <button onclick="APP.diaryFiles.splice(${idx},1);this.parentElement.remove()" class="text-rose-500 font-bold">×</button></span>`
+  ).join("");
+}
+
+async function submitDiaryToTodos() {
+  const txt = document.getElementById("diaryTextInput").value.trim();
+  if (APP.diaryFiles.length === 0 && !txt) return showToast("請先拍家課冊照片或輸入文字");
+  try {
+    showLoading("AI 正在閱讀家課冊並推算 Deadline...");
+    const res = await apiPost({
+      action: "extractTodos",
+      student: APP.currentStudent,
+      grade: APP.currentGrade,
+      files: APP.diaryFiles,
+      text: txt
+    });
+    hideLoading();
+    if (!res.ok) throw new Error(res.error || "解析失敗");
+    APP.todos = res.todos || [];
+    closeModal("todoDiaryModal");
+    renderAll();
+    showToast(`✅ 成功建立 ${res.addedCount || 0} 項待辦事項！`);
+  } catch (err) {
+    hideLoading();
+    showToast("建立失敗：" + err.message);
+  }
+}
+
+function openTodoFormModal(todoId = "") {
+  const t = todoId ? APP.todos.find(x => x.id === todoId) : null;
+  document.getElementById("todoFormTitle").textContent = t ? "✏️ 修改待辦事項" : "+ 手動新增待辦事項";
+  document.getElementById("tfId").value = t ? t.id : "";
+  document.getElementById("tfSubject").value = t ? t.subject : (APP.currentSubject === "全部" ? "數學" : APP.currentSubject);
+  document.getElementById("tfType").value = t ? t.todo_type : "homework";
+  document.getElementById("tfTitle").value = t ? t.title : "";
+  document.getElementById("tfScope").value = t ? t.scope : "";
+  document.getElementById("tfDueDate").value = t && t.due_date ? t.due_date : todayStr();
+  document.getElementById("tfStatus").value = t ? t.status : "pending";
+  document.getElementById("todoFormModal").classList.remove("hidden");
+}
+
+async function saveTodoForm() {
+  const id = document.getElementById("tfId").value.trim();
+  const payloadTodo = {
+    student: APP.currentStudent,
+    subject: document.getElementById("tfSubject").value,
+    todo_type: document.getElementById("tfType").value,
+    title: document.getElementById("tfTitle").value.trim(),
+    scope: document.getElementById("tfScope").value.trim(),
+    due_date: document.getElementById("tfDueDate").value,
+    status: document.getElementById("tfStatus").value
+  };
+  if (!payloadTodo.title) return showToast("請填寫標題");
+
+  try {
+    showLoading("儲存待辦中...");
+    const res = id
+      ? await apiPost({ action: "updateTodo", id: id, updates: payloadTodo })
+      : await apiPost({ action: "createTodo", todo: payloadTodo });
+    hideLoading();
+    if (!res.ok) throw new Error(res.error);
+    APP.todos = res.todos || [];
+    closeModal("todoFormModal");
+    renderAll();
+    showToast("✅ 已儲存待辦事項");
+  } catch (err) {
+    hideLoading();
+    showToast("儲存失敗：" + err.message);
+  }
+}
+
+// ==========================================
+// 6. 多模態上傳（保留批次聲檔 + 多圖/PDF + 單段錄音拆多科）
+// ==========================================
+async function handleMultiFilePick(event) {
+  const files = Array.from(event.target.files || []);
+  for (const f of files) {
+    const isAudio = (f.type && f.type.startsWith("audio/")) || /\.(m4a|mp3|wav|ogg|aac)$/i.test(f.name);
+    const converted = await fileToBase64Compressed(f);
+    if (isAudio) {
+      APP.batchAudioQueue.push({
+        fileName: converted.fileName,
+        mimeType: converted.mimeType || "audio/mp4",
+        base64: converted.base64,
+        status: "pending"
+      });
+    } else {
+      APP.selectedFiles.push(converted);
+    }
+  }
+  event.target.value = "";
+  renderUploadPreviews();
+}
+
+function renderUploadPreviews() {
+  const fBox = document.getElementById("filePreviewList");
+  fBox.innerHTML = APP.selectedFiles.map((f, idx) =>
+    `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-semibold">
+      ${f.mimeType.includes("pdf") ? "📄" : "🖼️"} ${escapeHtml(f.fileName)}
+      <button onclick="APP.selectedFiles.splice(${idx},1);renderUploadPreviews()" class="text-rose-500 font-bold">×</button>
+    </span>`
+  ).join("");
+
+  const bBox = document.getElementById("batchAudioBox");
+  const bList = document.getElementById("batchAudioList");
+  if (APP.batchAudioQueue.length > 0) {
+    bBox.classList.remove("hidden");
+    bList.innerHTML = APP.batchAudioQueue.map((item, idx) => {
+      const st = item.status === "done" ? "✅ 完成" : (item.status === "running" ? "⏳ 分析中" : (item.status === "error" ? "❌ 失敗" : "⏸️ 待處理"));
+      return `<div class="flex items-center justify-between bg-white px-2 py-1 rounded border border-amber-200">
+        <span class="truncate">🎙️ ${escapeHtml(item.fileName)}</span>
+        <span class="shrink-0 font-bold text-[11px]">${st}</span>
+      </div>`;
+    }).join("");
+  } else {
+    bBox.classList.add("hidden");
+  }
+}
+
+function clearBatchAudio() {
+  APP.batchAudioQueue = [];
+  renderUploadPreviews();
+}
+
+async function runBatchAudioQueue() {
+  if (APP.batchAudioQueue.length === 0) return;
+  const subj = document.getElementById("uploadSubjectSelect").value;
+  const eType = document.getElementById("uploadEntryTypeSelect").value;
+  let totalSaved = 0;
+
+  for (let i = 0; i < APP.batchAudioQueue.length; i++) {
+    const item = APP.batchAudioQueue[i];
+    if (item.status === "done") continue;
+    item.status = "running";
+    renderUploadPreviews();
+    try {
+      const res = await apiPost({
+        action: "analyze",
+        student: APP.currentStudent,
+        grade: APP.currentGrade,
+        subject: subj,
+        entryType: eType || "daily_voice",
+        audioBase64: item.base64,
+        mimeType: item.mimeType,
+        fileName: item.fileName
+      });
+      if (!res.ok) throw new Error(res.error);
+      item.status = "done";
+      totalSaved += (res.savedCount || 1);
+      if (res.records) APP.records = res.records;
+      if (res.studentHubs) APP.studentHubs = res.studentHubs;
+      if (res.todos) APP.todos = res.todos;
+    } catch (err) {
+      item.status = "error";
+      showToast(`❌ ${item.fileName} 失敗：${err.message}`);
+    }
+    renderUploadPreviews();
+  }
+  renderAll();
+  showToast(`🎉 批次語音處理完成，共新增 ${totalSaved} 筆紀錄！`);
+}
+
+async function submitAnalyze() {
+  const txt = document.getElementById("manualTextInput").value.trim();
+  const subj = document.getElementById("uploadSubjectSelect").value;
+  const eType = document.getElementById("uploadEntryTypeSelect").value;
+  const score = document.getElementById("uploadScoreInput").value.trim();
+
+  // 若佇列裡只有 1 個錄音檔且沒有其他圖，也可以按主按鈕一起送出；有多個錄音檔就自動走批次
+  if (APP.batchAudioQueue.length > 0 && APP.selectedFiles.length === 0 && !txt) {
+    return runBatchAudioQueue();
+  }
+  if (APP.selectedFiles.length === 0 && !txt) {
+    return showToast("請先選取相片/PDF、錄音，或輸入文字內容");
+  }
+
+  try {
+    showLoading("AI 正在分析並自動拆科整理...");
+    const res = await apiPost({
+      action: "analyze",
+      student: APP.currentStudent,
+      grade: APP.currentGrade,
+      subject: subj,
+      entryType: eType,
+      score: score,
+      files: APP.selectedFiles,
+      manualText: txt
+    });
+    hideLoading();
+    if (!res.ok) throw new Error(res.error || "分析失敗");
+
+    APP.selectedFiles = [];
+    document.getElementById("manualTextInput").value = "";
+    document.getElementById("uploadScoreInput").value = "";
+    renderUploadPreviews();
+
+    APP.records = res.records || [];
+    APP.studentHubs = res.studentHubs || {};
+    if (res.todos) APP.todos = res.todos;
+    renderAll();
+
+    const extra = res.extractedTodoCount ? `（並順便建立 ${res.extractedTodoCount} 項 To-Do！）` : "";
+    showToast(`✅ 分析完成！已建立 ${res.savedCount || 1} 筆紀錄${extra}`);
+  } catch (err) {
+    hideLoading();
+    showToast("分析失敗：" + err.message);
+  }
+}
+
+// 現場錄音 & 廣東話轉文字
+async function toggleLiveMic() {
+  const btn = document.getElementById("btnLiveMic");
+  const st = document.getElementById("liveMicStatus");
+  if (APP.mediaRecorder && APP.mediaRecorder.state === "recording") {
+    APP.mediaRecorder.stop();
+    btn.textContent = "🎙️ 現場錄音";
+    st.classList.add("hidden");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    APP.liveChunks = [];
+    const mr = new MediaRecorder(stream);
+    APP.mediaRecorder = mr;
+    mr.ondataavailable = e => { if (e.data && e.data.size > 0) APP.liveChunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(APP.liveChunks, { type: mr.mimeType || "audio/mp4" });
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const b64 = String(ev.target.result || "").split(",")[1];
+        APP.batchAudioQueue.push({
+          fileName: `現場錄音_${new Date().toTimeString().slice(0,5).replace(":","")}.m4a`,
+          mimeType: (mr.mimeType || "audio/mp4").split(";")[0],
+          base64: b64,
+          status: "pending"
+        });
+        renderUploadPreviews();
+        showToast("🎙️ 錄音已加入佇列，按「批次語音逐個分析存檔」或「AI 分析」即可！");
+      };
+      reader.readAsDataURL(blob);
+    };
+    mr.start();
+    btn.textContent = "⏹️ 停止錄音";
+    st.classList.remove("hidden");
+  } catch (err) {
+    showToast("無法開啟麥克風：" + err.message);
+  }
+}
+
+function toggleSpeechToText() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return showToast("此瀏覽器不支援即時轉文字，請直接用「現場錄音」");
+  const btn = document.getElementById("btnSpeechText");
+  if (APP.speechRec) {
+    APP.speechRec.stop();
+    APP.speechRec = null;
+    btn.textContent = "🗣️ 廣東話轉文字";
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "zh-HK";
+  rec.continuous = true;
+  rec.interimResults = false;
+  rec.onresult = (e) => {
+    const box = document.getElementById("manualTextInput");
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) box.value += (box.value ? "\n" : "") + e.results[i][0].transcript;
+    }
+  };
+  rec.onend = () => { APP.speechRec = null; btn.textContent = "🗣️ 廣東話轉文字"; };
+  rec.start();
+  APP.speechRec = rec;
+  btn.textContent = "⏹️ 停止轉文字";
+}
+
+// ==========================================
+// 7. 學習紀錄表 & 卡片視圖
+// ==========================================
+function setRecordLayout(mode) {
+  APP.recordLayout = mode;
+  document.getElementById("btnToggleTable").className = "px-2.5 py-1.5 font-semibold " + (mode === "table" ? "bg-indigo-600 text-white" : "bg-white text-slate-600");
+  document.getElementById("btnToggleCards").className = "px-2.5 py-1.5 font-semibold " + (mode === "cards" ? "bg-indigo-600 text-white" : "bg-white text-slate-600");
+  renderRecordsView();
+}
+
+function getFilteredRecords() {
+  const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const typeF = document.getElementById("entryTypeFilter").value;
+  const starOnly = document.getElementById("starOnlyChk").checked;
+
+  return APP.records.filter(r => {
+    if (r.student !== APP.currentStudent) return false;
+    if (APP.currentSubject !== "全部" && r.subject !== APP.currentSubject) return false;
+    if (typeF && r.entry_type !== typeF) return false;
+    if (starOnly && !r.is_starred) return false;
+    if (kw) {
+      const hay = JSON.stringify(r).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function renderRecordsView() {
+  const recs = getFilteredRecords();
+  const tWrap = document.getElementById("recordsTableWrap");
+  const cWrap = document.getElementById("recordsCardsWrap");
+
+  if (APP.recordLayout === "table") {
+    tWrap.classList.remove("hidden");
+    cWrap.classList.add("hidden");
+    if (recs.length === 0) {
+      tWrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">尚無學習紀錄，可用上方語音/相片功能建立第一筆！</div>`;
+      return;
+    }
+    tWrap.innerHTML = `<table class="w-full text-left border-collapse text-xs">
+      <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+        <tr>
+          <th class="p-2 sm:p-3 w-20 sm:w-28">日期 / 科目</th>
+          <th class="p-2 sm:p-3">總結 & 掌握度分析</th>
+          <th class="p-2 sm:p-3 w-[36%] sm:w-64">🚨 錯題診斷 / 知識點</th>
+          <th class="p-2 sm:p-3 w-12 sm:w-14 text-center">操作</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        ${recs.map(r => renderRecordTableRow(r)).join("")}
+      </tbody>
+    </table>`;
+  } else {
+    tWrap.classList.add("hidden");
+    cWrap.classList.remove("hidden");
+    cWrap.innerHTML = recs.length ? recs.map(r => renderRecordCard(r)).join("") : `<div class="col-span-2 bg-white rounded-2xl border p-8 text-center text-xs text-slate-400">尚無紀錄</div>`;
+  }
+}
+
+function renderRecordTableRow(r) {
+  const icon = SUBJECT_ICONS[r.subject] || "📘";
+  const mistakesHtml = (r.mistake_diagnostics || []).map(m =>
+    `<div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5 text-[11px] mb-1">
+      <div class="font-bold text-amber-900">⚠️ ${escapeHtml(m.topic)}</div>
+      <div class="text-slate-700">${escapeHtml(m.mistake_reason)}</div>
+      ${m.prevention_tip ? `<div class="text-emerald-700 font-semibold">💡 ${escapeHtml(m.prevention_tip)}</div>` : ""}
+    </div>`
+  ).join("");
+
+  const filesHtml = (r.attachment_urls || []).map((u, i) =>
+    `<a href="${escapeHtml(u)}" target="_blank" class="inline-block px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold text-[11px] mr-1">🖼️ 原卷${i + 1}</a>`
+  ).join("");
+
+  return `<tr class="hover:bg-slate-50/70 align-top">
+    <td class="p-2 sm:p-3 space-y-1">
+      <div class="font-bold text-slate-800">${escapeHtml(r.date)}</div>
+      <div class="inline-block px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[11px]">${icon} ${escapeHtml(r.subject)}</div>
+      <div class="text-[11px] text-slate-500">${ENTRY_LABELS[r.entry_type] || r.entry_type}</div>
+      ${r.score ? `<div class="inline-block px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-[11px]">💯 ${escapeHtml(r.score)}</div>` : ""}
+    </td>
+    <td class="p-2 sm:p-3 space-y-1.5">
+      <div class="font-bold text-slate-900 text-sm">${escapeHtml(r.summary)}</div>
+      ${r.learned_topics.length ? `<div class="text-[11px] text-slate-600"><span class="font-bold text-slate-700">📘 學了：</span>${r.learned_topics.map(escapeHtml).join("、")}</div>` : ""}
+      ${r.mastered_items.length ? `<div class="text-[11px] text-emerald-700"><span class="font-bold">🟢 掌握：</span>${r.mastered_items.map(escapeHtml).join("、")}</div>` : ""}
+      ${r.unmastered_items.length ? `<div class="text-[11px] text-rose-600"><span class="font-bold">🔴 未掌握：</span>${r.unmastered_items.map(escapeHtml).join("、")}</div>` : ""}
+      ${r.next_focus ? `<div class="text-[11px] text-indigo-700 font-semibold">🎯 下步：${escapeHtml(r.next_focus)}</div>` : ""}
+      ${filesHtml ? `<div class="pt-0.5">${filesHtml}</div>` : ""}
+      ${(r.teacher_comments || []).map(c => `<div class="text-[11px] bg-purple-50 text-purple-800 px-2 py-1 rounded-lg">💬 ${escapeHtml(c.author)}: ${escapeHtml(c.text)}</div>`).join("")}
+    </td>
+    <td class="p-2 sm:p-3">
+      ${mistakesHtml || `<span class="text-[11px] text-slate-400">無錯題紀錄</span>`}
+    </td>
+    <td class="p-1.5 sm:p-2 text-center align-top">
+      <div class="flex flex-col items-center gap-1.5">
+        <button onclick="toggleStarRecord('${escapeHtml(r.id)}')" title="精選" class="w-8 h-7 rounded border text-xs flex items-center justify-center ${r.is_starred ? "bg-amber-50 border-amber-300" : "bg-white hover:bg-slate-50"}">${r.is_starred ? "🌟" : "☆"}</button>
+        <button onclick="openRecordEditModal('${escapeHtml(r.id)}')" title="修改" class="w-8 h-7 rounded border bg-white hover:bg-slate-50 text-xs flex items-center justify-center">✏️</button>
+        <button onclick="openShareModal('${escapeHtml(r.id)}')" title="分享連結" class="w-8 h-7 rounded border bg-white hover:bg-slate-50 text-xs flex items-center justify-center">🔗</button>
+        <button onclick="deleteRecord('${escapeHtml(r.id)}')" title="刪除" class="w-8 h-7 rounded border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 text-xs flex items-center justify-center">🗑️</button>
+        <button onclick="promptCommentRecord('${escapeHtml(r.id)}')" title="加家長/老師評語" class="w-9 py-1 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold flex flex-col items-center justify-center leading-tight">
+          <span class="text-[11px]">💬</span>
+          <span class="text-[9px]">評語</span>
+        </button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+function renderRecordCard(r) {
+  const icon = SUBJECT_ICONS[r.subject] || "📘";
+  return `<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs">${icon} ${escapeHtml(r.subject)}</span>
+        <span class="text-xs font-bold text-slate-500">${escapeHtml(r.date)}</span>
+        ${r.score ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-xs">${escapeHtml(r.score)}</span>` : ""}
+      </div>
+      <button onclick="toggleStarRecord('${escapeHtml(r.id)}')" class="text-sm">${r.is_starred ? "🌟" : "☆"}</button>
+    </div>
+    <div class="font-bold text-sm text-slate-900">${escapeHtml(r.summary)}</div>
+    ${r.mastered_items.length ? `<div class="text-xs text-emerald-700">🟢 ${r.mastered_items.map(escapeHtml).join("、")}</div>` : ""}
+    ${r.unmastered_items.length ? `<div class="text-xs text-rose-600">🔴 ${r.unmastered_items.map(escapeHtml).join("、")}</div>` : ""}
+    <div class="flex items-center justify-between pt-2 border-t text-xs">
+      <div>${(r.attachment_urls || []).map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" class="text-sky-600 font-semibold mr-2">🖼️ 原卷${i+1}</a>`).join("")}</div>
+      <div class="flex gap-2">
+        <button onclick="openRecordEditModal('${escapeHtml(r.id)}')" class="text-slate-600 font-semibold">✏️ 修改</button>
+        <button onclick="deleteRecord('${escapeHtml(r.id)}')" class="text-rose-600 font-semibold">🗑️ 刪除</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function toggleStarRecord(id) {
+  const res = await apiPost({ action: "toggleStar", id: id });
+  if (res.ok && res.records) { APP.records = res.records; renderRecordsView(); }
+}
+
+async function promptCommentRecord(id) {
+  const txt = prompt("輸入家長／老師評語：");
+  if (!txt || !txt.trim()) return;
+  const author = APP.identity === "student" ? "Hayden" : "家長/老師";
+  const res = await apiPost({ action: "teacherComment", id: id, author: author, comment: txt.trim() });
+  if (res.ok && res.records) { APP.records = res.records; renderRecordsView(); showToast("💬 已加入評語"); }
+}
+
+async function deleteRecord(id) {
+  const pass = prompt("請輸入刪除密碼（預設 1115）：");
+  if (!pass) return;
+  showLoading("刪除中...");
+  const res = await apiPost({ action: "delete", id: id, passcode: pass });
+  hideLoading();
+  if (!res.ok) return showToast("❌ " + (res.error || "刪除失敗"));
+  APP.records = res.records || [];
+  renderAll();
+  showToast("🗑️ 已刪除紀錄");
+}
+
+function openRecordEditModal(id = "") {
+  const r = id ? APP.records.find(x => x.id === id) : null;
+  document.getElementById("recFormTitle").textContent = r ? "✏️ 修改學習紀錄" : "+ 手動建立學習紀錄";
+  document.getElementById("rfId").value = r ? r.id : "";
+  document.getElementById("rfDate").value = r ? r.date : todayStr();
+  document.getElementById("rfSubject").value = r ? r.subject : getActiveSubjectForHub();
+  document.getElementById("rfEntryType").value = r ? r.entry_type : "daily_voice";
+  document.getElementById("rfScore").value = r ? r.score : "";
+  document.getElementById("rfSummary").value = r ? r.summary : "";
+  document.getElementById("rfLearned").value = r ? (r.learned_topics || []).join("\n") : "";
+  document.getElementById("rfMastered").value = r ? (r.mastered_items || []).join("\n") : "";
+  document.getElementById("rfUnmastered").value = r ? (r.unmastered_items || []).join("\n") : "";
+  document.getElementById("rfTakeaways").value = r ? (r.key_takeaways || []).join("\n") : "";
+  document.getElementById("rfNextFocus").value = r ? r.next_focus : "";
+  document.getElementById("recordEditModal").classList.remove("hidden");
+}
+
+async function saveRecordForm() {
+  const id = document.getElementById("rfId").value.trim();
+  const splitLines = (v) => String(v || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const recObj = {
+    student: APP.currentStudent,
+    grade: APP.currentGrade,
+    date: document.getElementById("rfDate").value || todayStr(),
+    subject: document.getElementById("rfSubject").value,
+    entry_type: document.getElementById("rfEntryType").value,
+    score: document.getElementById("rfScore").value.trim(),
+    summary: document.getElementById("rfSummary").value.trim(),
+    learned_topics: splitLines(document.getElementById("rfLearned").value),
+    mastered_items: splitLines(document.getElementById("rfMastered").value),
+    unmastered_items: splitLines(document.getElementById("rfUnmastered").value),
+    key_takeaways: splitLines(document.getElementById("rfTakeaways").value),
+    next_focus: document.getElementById("rfNextFocus").value.trim()
+  };
+  if (!recObj.summary) return showToast("請填寫總結");
+  showLoading("儲存紀錄中...");
+  const res = id ? await apiPost({ action: "update", id: id, updates: recObj }) : await apiPost({ action: "createManual", record: recObj });
+  hideLoading();
+  if (!res.ok) return showToast("儲存失敗：" + res.error);
+  APP.records = res.records || [];
+  closeModal("recordEditModal");
+  renderAll();
+  showToast("✅ 紀錄已儲存");
+}
+
+// ==========================================
+// 8. 溫習腦地圖（5 科框架 + 紅黃綠掌握度）
+// ==========================================
+function renderMindMapView() {
+  const subj = getActiveSubjectForHub();
+  document.getElementById("mmSubjectBadge").textContent = `${SUBJECT_ICONS[subj] || ""} ${subj}`;
+  const filterMode = document.getElementById("mmFilterMode").value;
+  const viewMode = document.getElementById("mmViewMode").value;
+  const box = document.getElementById("mmContainer");
+
+  const hub = getSubHub(APP.currentStudent, subj);
+  const mMap = (hub.mindmap_overrides && hub.mindmap_overrides.mastery_map) || {};
+  const fw = APP.frameworks[subj] || { strands: [] };
+  const recs = APP.records.filter(r => r.student === APP.currentStudent && r.subject === subj);
+  const schoolTopics = APP.curriculum.filter(c => c.student === APP.currentStudent && c.subject === subj && c.in_school_scope);
+
+  if (viewMode === "mistakes") {
+    const allM = [];
+    recs.forEach(r => (r.mistake_diagnostics || []).forEach(m => allM.push({ date: r.date, ...m })));
+    box.innerHTML = allM.length ? `<div class="space-y-2">${allM.map(m =>
+      `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs">
+        <div class="font-bold text-amber-900">🚨 [${escapeHtml(m.date)}] ${escapeHtml(m.topic)}</div>
+        <div class="text-slate-700 mt-0.5">錯因：${escapeHtml(m.mistake_reason)}</div>
+        ${m.prevention_tip ? `<div class="text-emerald-700 font-semibold mt-0.5">💡 防錯口訣：${escapeHtml(m.prevention_tip)}</div>` : ""}
+      </div>`).join("")}</div>` : `<div class="text-xs text-slate-400 text-center py-6">此科暫無錯題紀錄。</div>`;
+    return;
+  }
+
+  // 聚合結構：strand -> skill -> points[]
+  const tree = {};
+  (fw.strands || []).forEach(st => { tree[st] = {}; });
+  recs.forEach(r => {
+    (r.skills_detected || []).forEach(sk => {
+      const st = sk.category || (fw.strands && fw.strands[0]) || "其他";
+      if (!tree[st]) tree[st] = {};
+      if (!tree[st][sk.skill_name]) tree[st][sk.skill_name] = new Map();
+      (sk.knowledge_points || []).forEach(pt => {
+        const key = `${sk.skill_name}|${pt.point_type}|${pt.detail}`;
+        if (!tree[st][sk.skill_name].has(key)) {
+          tree[st][sk.skill_name].set(key, { key, point_type: pt.point_type, detail: pt.detail, status: mMap[key] || pt.initial_mastery || "yellow" });
+        }
+      });
+    });
+  });
+
+  if (filterMode === "scope") {
+    schoolTopics.forEach(c => {
+      const st = c.strand || (fw.strands && fw.strands[0]) || "其他";
+      if (!tree[st]) tree[st] = {};
+      if (!tree[st][c.topic]) tree[st][c.topic] = new Map();
+    });
+  }
+
+  const strandsHtml = Object.keys(tree).map(st => {
+    const skillsObj = tree[st];
+    const skillNames = Object.keys(skillsObj);
+    const skillHtml = skillNames.map(skName => {
+      let pts = Array.from(skillsObj[skName].values());
+      if (filterMode === "red") pts = pts.filter(p => p.status === "red");
+      if (filterMode === "red" && pts.length === 0) return "";
+      const ptsHtml = pts.map(p => {
+        const badge = p.status === "green" ? "🟢 已掌握" : (p.status === "red" ? "🔴 未掌握" : "🟡 溫習中");
+        const nextSt = p.status === "red" ? "yellow" : (p.status === "yellow" ? "green" : "red");
+        const bg = p.status === "green" ? "bg-emerald-50 border-emerald-200" : (p.status === "red" ? "bg-rose-50 border-rose-200" : "bg-amber-50 border-amber-200");
+        return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${bg} text-xs">
+          <div><span class="font-bold">[${escapeHtml(p.point_type)}]</span> ${escapeHtml(p.detail)}</div>
+          <button onclick="cycleMastery('${escapeHtml(subj)}','${escapeHtml(p.key)}','${nextSt}')" class="shrink-0 px-2 py-0.5 rounded bg-white border text-[11px] font-bold hover:shadow-sm">${badge}</button>
+        </div>`;
+      }).join("");
+      return `<div class="ml-3 pl-3 border-l-2 border-indigo-200 space-y-1.5 mt-2">
+        <div class="font-bold text-xs text-indigo-900">📌 ${escapeHtml(skName)}</div>
+        ${ptsHtml || `<div class="text-[11px] text-slate-400">⚪ 學校範圍內，尚未有筆記紀錄</div>`}
+      </div>`;
+    }).filter(Boolean).join("");
+
+    return `<div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50">
+      <div class="font-bold text-sm text-slate-800">🌿 ${escapeHtml(st)}</div>
+      ${skillHtml || `<div class="text-[11px] text-slate-400 mt-1">尚無筆記資料</div>`}
+    </div>`;
+  }).join("");
+
+  box.innerHTML = `<div class="${viewMode === "horizontal" ? "mm-h-tree grid grid-cols-1 md:grid-cols-2 gap-3" : "space-y-3"}">${strandsHtml}</div>`;
+}
+
+async function cycleMastery(subject, key, nextStatus) {
+  const stu = APP.currentStudent;
+  if (!APP.studentHubs[stu]) APP.studentHubs[stu] = { subjects: {} };
+  if (!APP.studentHubs[stu].subjects) APP.studentHubs[stu].subjects = {};
+  if (!APP.studentHubs[stu].subjects[subject]) APP.studentHubs[stu].subjects[subject] = { pinned_focus: [], mindmap_overrides: { mastery_map: {} } };
+  const ov = APP.studentHubs[stu].subjects[subject].mindmap_overrides;
+  if (!ov.mastery_map) ov.mastery_map = {};
+  ov.mastery_map[key] = nextStatus;
+  renderMindMapView();
+  await apiPost({ action: "saveMindMapOverrides", student: stu, subject: subject, overrides: ov });
+  showToast(nextStatus === "green" ? "🟢 已標記為掌握！" : (nextStatus === "red" ? "🔴 已標記為需重溫" : "🟡 溫習中"));
+}
+
+async function runBackfillMindMap() {
+  showLoading("AI 正在補全歷史腦地圖...");
+  const res = await apiPost({ action: "backfillMindMap", student: APP.currentStudent, subject: APP.currentSubject === "全部" ? "" : APP.currentSubject, limit: 5 });
+  hideLoading();
+  if (!res.ok) return showToast("補全失敗：" + res.error);
+  APP.records = res.records || [];
+  APP.studentHubs = res.studentHubs || {};
+  renderAll();
+  showToast(`✅ 已補全 ${res.processedCount || 0} 筆紀錄！`);
+}
+
+// ==========================================
+// 9. AI 進度審視 & 學校課程範圍 & Top 3 焦點
+// ==========================================
+function renderAuditView() {
+  const subj = getActiveSubjectForHub();
+  document.getElementById("auditSubjectLabel").textContent = subj;
+  const hub = getSubHub(APP.currentStudent, subj);
+  const audit = hub.ai_audit;
+  const box = document.getElementById("auditContentBox");
+
+  if (!audit) {
+    box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">尚未產生「${escapeHtml(subj)}」AI 進度審視報告，請按右上角「✨ 立即 AI 審視進度」！</div>`;
+  } else {
+    box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-sm text-slate-800">📊 學校範圍覆蓋進度：${audit.coverage_percent || 0}%</span>
+        <span class="text-[11px] text-slate-400">更新於 ${escapeHtml(audit.generated_at || "")}</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div class="h-full bg-indigo-600 rounded-full" style="width:${Math.min(100, Number(audit.coverage_percent || 0))}%"></div>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">🌟 ${escapeHtml(audit.encouragement)}</div>
+      ${(audit.blind_spots || []).length ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+        <div class="font-bold text-slate-700 mb-1">⚪ 範圍內尚未見溫習紀錄（盲點）：</div>
+        <ul class="list-disc pl-4 space-y-0.5 text-slate-600">${audit.blind_spots.map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>
+      </div>` : ""}
+      ${(audit.top_weaknesses || []).length ? `<div class="space-y-1.5">
+        <div class="font-bold text-xs text-rose-700">🚨 重點補救建議：</div>
+        ${audit.top_weaknesses.map(w => `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs">
+          <div class="font-bold text-rose-900">${escapeHtml(w.topic)}</div>
+          <div class="text-slate-700">${escapeHtml(w.reason)}</div>
+          <div class="text-indigo-700 font-semibold mt-0.5">👉 ${escapeHtml(w.suggested_action)}</div>
+        </div>`).join("")}
+      </div>` : ""}
+      ${(audit.suggested_top3_cues || []).length ? `<div class="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs">
+        <div><span class="font-bold text-indigo-800">🎯 建議釘選 Top 3：</span>${audit.suggested_top3_cues.map(escapeHtml).join(" ／ ")}</div>
+        <button onclick="pinAuditTop3('${escapeHtml(subj)}')" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold shrink-0">📌 一鍵釘選</button>
+      </div>` : ""}
+    </div>`;
+  }
+
+  const curItems = APP.curriculum.filter(c => c.student === APP.currentStudent && c.subject === subj);
+  document.getElementById("curriculumListBox").innerHTML = `
+    <div class="font-bold text-sm text-slate-800 mb-2">📚 已匯入的課程範圍清單（${curItems.length} 項）</div>
+    ${curItems.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${curItems.map(c =>
+      `<div class="text-xs px-3 py-2 rounded-xl border ${c.in_school_scope ? "bg-amber-50 border-amber-200" : "bg-slate-50 border-slate-200"}">
+        <div class="font-bold">${c.in_school_scope ? "🎯 學校必考" : "🌐 EDB"}・${escapeHtml(c.topic)}</div>
+        <div class="text-[11px] text-slate-500">${escapeHtml(c.strand)} ${c.notes ? "｜ " + escapeHtml(c.notes) : ""}</div>
+      </div>`
+    ).join("")}</div>` : `<div class="text-xs text-slate-400">尚未匯入，請按「📄 拍學校範圍導入」或「🌐 查閱最新 EDB 課題」。</div>`}
+  `;
+}
+
+async function runAiAudit() {
+  const subj = getActiveSubjectForHub();
+  showLoading(`AI 正在交叉審視 ${subj} 進度...`);
+  const res = await apiPost({ action: "runAiAudit", student: APP.currentStudent, subject: subj, grade: APP.currentGrade });
+  hideLoading();
+  if (!res.ok) return showToast("審視失敗：" + res.error);
+  APP.studentHubs = res.studentHubs || {};
+  renderAll();
+  showToast("✅ AI 進度審視完成！");
+}
+
+async function runSyncEdb() {
+  const subj = getActiveSubjectForHub();
+  showLoading(`正在透過 Google 核對 EDB 最新 ${APP.currentGrade} ${subj} 課程...`);
+  const res = await apiPost({ action: "syncEdbTopics", student: APP.currentStudent, subject: subj, grade: APP.currentGrade });
+  hideLoading();
+  if (!res.ok) return showToast("同步失敗：" + res.error);
+  APP.curriculum = res.curriculum || [];
+  renderAuditView();
+  showToast(`✅ 新增了 ${res.addedCount || 0} 個 EDB 課程課題！`);
+}
+
+async function pinAuditTop3(subj) {
+  const hub = getSubHub(APP.currentStudent, subj);
+  const cues = (hub.ai_audit && hub.ai_audit.suggested_top3_cues) || [];
+  if (!cues.length) return;
+  const res = await apiPost({ action: "savePinnedFocus", student: APP.currentStudent, subject: subj, pinned_focus: cues });
+  if (res.ok && res.studentHubs) { APP.studentHubs = res.studentHubs; renderCompactTodayBoard(); showToast("📌 已釘選至今日看板！"); }
+}
+
+function openFocusModal() {
+  document.getElementById("focusSubjectSelect").value = getActiveSubjectForHub();
+  loadFocusModalFields();
+  document.getElementById("focusModal").classList.remove("hidden");
+}
+function loadFocusModalFields() {
+  const subj = document.getElementById("focusSubjectSelect").value;
+  const cues = getSubHub(APP.currentStudent, subj).pinned_focus || [];
+  document.getElementById("focusInput1").value = cues[0] || "";
+  document.getElementById("focusInput2").value = cues[1] || "";
+  document.getElementById("focusInput3").value = cues[2] || "";
+}
+async function saveFocusModal() {
+  const subj = document.getElementById("focusSubjectSelect").value;
+  const arr = [
+    document.getElementById("focusInput1").value.trim(),
+    document.getElementById("focusInput2").value.trim(),
+    document.getElementById("focusInput3").value.trim()
+  ].filter(Boolean);
+  showLoading("儲存中...");
+  const res = await apiPost({ action: "savePinnedFocus", student: APP.currentStudent, subject: subj, pinned_focus: arr });
+  hideLoading();
+  if (res.ok && res.studentHubs) {
+    APP.studentHubs = res.studentHubs;
+    closeModal("focusModal");
+    renderCompactTodayBoard();
+    showToast("✅ 已更新核心溫習重點");
+  }
+}
+
+function openSyllabusModal() {
+  APP.sylFiles = [];
+  document.getElementById("sylFilePreview").innerHTML = "";
+  document.getElementById("sylTextInput").value = "";
+  document.getElementById("syllabusModal").classList.remove("hidden");
+}
+async function handleSylFilePick(e) {
+  for (const f of Array.from(e.target.files || [])) APP.sylFiles.push(await fileToBase64Compressed(f));
+  e.target.value = "";
+  document.getElementById("sylFilePreview").innerHTML = APP.sylFiles.map(f => `<span class="px-2 py-0.5 bg-indigo-50 rounded text-[11px]">📎 ${escapeHtml(f.fileName)}</span>`).join("");
+}
+async function submitSyllabus() {
+  const subj = getActiveSubjectForHub();
+  const term = document.getElementById("sylTermInput").value.trim() || "本學期";
+  const txt = document.getElementById("sylTextInput").value.trim();
+  if (!APP.sylFiles.length && !txt) return showToast("請上傳範圍照片或輸入文字");
+  showLoading(`正在導入 ${subj} 學校範圍...`);
+  const res = await apiPost({ action: "importSchoolSyllabus", student: APP.currentStudent, subject: subj, grade: APP.currentGrade, term, files: APP.sylFiles, text: txt });
+  hideLoading();
+  if (!res.ok) return showToast("導入失敗：" + res.error);
+  APP.curriculum = res.curriculum || [];
+  closeModal("syllabusModal");
+  renderAll();
+  showToast(`✅ 成功導入 ${res.addedCount || 0} 個課題！`);
+}
+
+// ==========================================
+// 10. Quiz 出卷 ＋ 批改閉環 ＋ A4 列印
+// ==========================================
+function renderQuizView() {
+  const subj = APP.currentSubject;
+  const list = APP.quizzes.filter(q => q.student === APP.currentStudent && (subj === "全部" || q.subject === subj));
+  const box = document.getElementById("quizListBox");
+  if (!list.length) {
+    box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">尚無溫習卷，按右上角「✨ 生成溫習 Quiz」立即出題！</div>`;
+    return;
+  }
+  box.innerHTML = list.map(q => `<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${SUBJECT_ICONS[q.subject] || ""} ${escapeHtml(q.subject)}</span>
+        <span class="text-xs text-slate-400">${escapeHtml(q.date)}</span>
+        ${q.score ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-bold">💯 ${escapeHtml(q.score)}</span>` : `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold">⏳ 待作答</span>`}
+      </div>
+      <div class="font-bold text-sm text-slate-900 mt-1">${escapeHtml(q.title)}</div>
+    </div>
+    <button onclick="openQuizRunner('${escapeHtml(q.id)}')" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">${q.submission ? "👀 查看批改與詳解" : "✍️ 開始作答 / 列印"}</button>
+  </div>`).join("");
+}
+
+async function generateNewQuiz() {
+  const subj = getActiveSubjectForHub();
+  const focusMode = document.getElementById("quizFocusMode").value;
+  const count = Number(document.getElementById("quizCountSelect").value || 8);
+  showLoading(`AI 正在針對 Hayden 的 ${subj} 弱點出題...`);
+  const res = await apiPost({ action: "generateQuiz", student: APP.currentStudent, subject: subj, grade: APP.currentGrade, focusMode, count });
+  hideLoading();
+  if (!res.ok) return showToast("出卷失敗：" + res.error);
+  APP.quizzes = res.quizzes || [];
+  renderQuizView();
+  if (res.quizId) openQuizRunner(res.quizId);
+}
+
+function openQuizRunner(quizId) {
+  const qObj = APP.quizzes.find(q => q.id === quizId);
+  if (!qObj) return;
+  APP.activeQuizId = quizId;
+  APP.quizPhotos = [];
+  document.getElementById("qmPhotoPreview").textContent = "";
+  document.getElementById("qmTitle").textContent = qObj.title || "溫習 Quiz";
+  document.getElementById("qmMeta").textContent = `${qObj.subject}・${qObj.grade}・${qObj.date}`;
+
+  const sub = qObj.submission;
+  const resBox = document.getElementById("qmResultBox");
+  if (sub && sub.graded) {
+    resBox.classList.remove("hidden");
+    resBox.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+      <div class="font-bold text-emerald-900 text-sm">🏆 成績：${escapeHtml(sub.graded.score_text)}</div>
+      <div class="text-slate-700">${escapeHtml(sub.graded.overall_feedback)}</div>
+      ${(sub.newly_mastered || []).length ? `<div class="font-bold text-emerald-700">🎉 太棒了！已自動將 ${sub.newly_mastered.length} 個弱點知識點升級為 🟢 已掌握！</div>` : ""}
+    </div>`;
+  } else {
+    resBox.classList.add("hidden");
+  }
+
+  const qs = (qObj.quiz && qObj.quiz.questions) || [];
+  document.getElementById("qmQuestionsBox").innerHTML = qs.map(item => {
+    const prevAns = (sub && sub.answers && sub.answers[item.q_num]) || "";
+    const gradedItem = sub && sub.graded && (sub.graded.results || []).find(r => Number(r.q_num) === Number(item.q_num));
+    const opts = Array.isArray(item.options) && item.options.length ? item.options : null;
+
+    return `<div class="border border-slate-200 rounded-xl p-3 text-xs space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="font-bold text-slate-900">第 ${item.q_num} 題 <span class="text-[11px] text-indigo-600">[${escapeHtml(item.topic || "")}]</span></div>
+        ${gradedItem ? `<span class="font-bold ${gradedItem.is_correct ? "text-emerald-600" : "text-rose-600"}">${gradedItem.is_correct ? "✅ 答對" : "❌ 答錯"}</span>` : ""}
+      </div>
+      <div class="text-slate-800 whitespace-pre-line">${escapeHtml(item.question)}</div>
+      ${opts ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${opts.map(op => {
+        const checked = prevAns === op ? "checked" : "";
+        return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+          <input type="radio" name="q_${item.q_num}" value="${escapeHtml(op)}" ${checked} /> <span>${escapeHtml(op)}</span>
+        </label>`;
+      }).join("")}</div>` : `<input type="text" id="q_inp_${item.q_num}" value="${escapeHtml(prevAns)}" placeholder="在此輸入答案（或下面拍照手寫紙）" class="w-full rounded-lg border border-slate-200 p-2 text-xs" />`}
+      ${gradedItem ? `<div class="bg-slate-50 rounded-lg p-2 space-y-0.5 text-[11px]">
+        <div><span class="font-bold">標準答案：</span>${escapeHtml(item.answer)}</div>
+        <div class="text-slate-600"><span class="font-bold">解析：</span>${escapeHtml(item.explanation)}</div>
+        ${gradedItem.feedback ? `<div class="text-indigo-700 font-semibold">評語：${escapeHtml(gradedItem.feedback)}</div>` : ""}
+      </div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("quizModal").classList.remove("hidden");
+}
+
+async function handleQuizPhotoPick(e) {
+  for (const f of Array.from(e.target.files || [])) APP.quizPhotos.push(await fileToBase64Compressed(f));
+  e.target.value = "";
+  document.getElementById("qmPhotoPreview").textContent = `已附 ${APP.quizPhotos.length} 張手寫紙相片`;
+}
+
+async function submitQuizAnswers() {
+  const qObj = APP.quizzes.find(q => q.id === APP.activeQuizId);
+  if (!qObj) return;
+  const answers = {};
+  ((qObj.quiz && qObj.quiz.questions) || []).forEach(item => {
+    const radio = document.querySelector(`input[name="q_${item.q_num}"]:checked`);
+    const inp = document.getElementById(`q_inp_${item.q_num}`);
+    answers[item.q_num] = radio ? radio.value : (inp ? inp.value.trim() : "");
+  });
+  showLoading("AI 老師正在批改試卷並更新腦地圖...");
+  const res = await apiPost({ action: "gradeQuiz", quizId: APP.activeQuizId, answers, files: APP.quizPhotos });
+  hideLoading();
+  if (!res.ok) return showToast("批改失敗：" + res.error);
+  APP.quizzes = res.quizzes || [];
+  APP.studentHubs = res.studentHubs || {};
+  openQuizRunner(APP.activeQuizId);
+  renderAll();
+  showToast("✅ 批改完成！");
+}
+
+function printCurrentQuiz() {
+  const qObj = APP.quizzes.find(q => q.id === APP.activeQuizId);
+  if (!qObj) return;
+  const qs = (qObj.quiz && qObj.quiz.questions) || [];
+  document.getElementById("printArea").innerHTML = `
+    <div style="font-family:sans-serif;line-height:1.6;">
+      <h2 style="margin:0 0 4px;">${escapeHtml(qObj.title)}</h2>
+      <div style="font-size:12px;color:#555;margin-bottom:16px;">學生：${escapeHtml(qObj.student)} ｜ 科目：${escapeHtml(qObj.subject)} (${escapeHtml(qObj.grade)}) ｜ 日期：${escapeHtml(qObj.date)}</div>
+      ${qs.map(item => `<div style="margin-bottom:14px;">
+        <div><strong>${item.q_num}. [${escapeHtml(item.topic || "")}]</strong> ${escapeHtml(item.question)}</div>
+        ${(item.options || []).length ? `<div style="margin-left:16px;font-size:13px;">${item.options.map(escapeHtml).join("<br/>")}</div>` : `<div style="height:28px;border-bottom:1px dashed #aaa;margin-top:6px;"></div>`}
+      </div>`).join("")}
+      <div class="page-break"></div>
+      <h3>家長核對答案與詳解</h3>
+      ${qs.map(item => `<div style="margin-bottom:10px;font-size:13px;">
+        <strong>第 ${item.q_num} 題答案：</strong>${escapeHtml(item.answer)}<br/>
+        <span style="color:#444;">解析：${escapeHtml(item.explanation)}</span>
+      </div>`).join("")}
+    </div>`;
+  window.print();
+}
+
+// ==========================================
+// 11. 分享 & 通用 Modal 關閉
+// ==========================================
+async function openShareModal(recordId) {
+  showLoading("產生分享連結中...");
+  const res = await apiPost({ action: "createShareLink", student: APP.currentStudent, ids: [recordId] });
+  hideLoading();
+  if (!res.ok) return showToast("產生失敗");
+  const base = window.location.href.split("?")[0];
+  document.getElementById("shareLinkOutput").value = `${base}?mode=share&student=${encodeURIComponent(res.student)}&ids=${encodeURIComponent(res.ids)}&sig=${encodeURIComponent(res.sig)}`;
+  document.getElementById("shareModal").classList.remove("hidden");
+}
+
+function copyShareLink() {
+  const el = document.getElementById("shareLinkOutput");
+  el.select();
+  navigator.clipboard.writeText(el.value);
+  showToast("✅ 已複製連結");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add("hidden");
+}
+</script>
+</body>
+</html>
