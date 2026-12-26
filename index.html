@@ -591,12 +591,12 @@ function resolveInitialGasUrl() {
   if (cfg && !cfg.includes("貼上") && cfg.startsWith("https://")) return cfg.trim();
   const saved = localStorage.getItem("study_gas_url") || "";
   if (saved && saved.startsWith("https://")) return saved.trim();
-  return "";
+  return "https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec";
 }
 
 function saveGasUrlManual() {
   const val = (document.getElementById("gasUrlInput").value || "").trim();
-  if (!val.startsWith("https://")) return showToast("https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec");
+  if (!val.startsWith("https://")) return showToast("請貼上正確的 https://.../exec 網址");
   localStorage.setItem("study_gas_url", val);
   APP.gasUrl = val;
   document.getElementById("setupUrlBar").classList.add("hidden");
