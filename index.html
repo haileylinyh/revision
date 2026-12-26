@@ -20,44 +20,50 @@
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
+      background: var(--bg); color: var(--text); line-height: 1.48;
     }
-    .container { max-width: 1260px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 12px; }
     .hidden { display: none !important; }
 
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--card); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--card); padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(15,23,42,0.04); margin-bottom: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--primary); }
-    .top-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: var(--primary); }
+    .top-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .setup-bar {
-      background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 14px;
-      margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 10px 14px;
+      margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     }
 
     .main-panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+      padding: 14px; box-shadow: 0 3px 12px rgba(15,23,42,0.04);
     }
 
     .subject-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-      margin-bottom: 14px; align-items: center; justify-content: space-between;
+      display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      margin-bottom: 12px; align-items: center; justify-content: space-between;
     }
     .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
-      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc;
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc;
       font-size: 13px; font-weight: 700; cursor: pointer; color: #475569; transition: 0.15s;
     }
     .pill:hover { background: #e2e8f0; }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .mini-pill {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      font-size: 12px; font-weight: 700; cursor: pointer; color: #475569;
+    }
+    .mini-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
     .btn {
-      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
-      color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      color: var(--text); font-weight: 600; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
       text-decoration: none;
     }
     .btn:hover { background: #f1f5f9; }
@@ -67,42 +73,76 @@
     .btn-teal:hover { background: #0d9488; }
     .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
-    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-sm { padding: 3px 8px; font-size: 11.5px; }
     select, input[type="text"], input[type="date"], input[type="number"], textarea {
-      padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit;
+      padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; font-family: inherit;
     }
     textarea { width: 100%; resize: vertical; }
 
-    .todo-banner {
-      background: linear-gradient(90deg, #fff7ed, #fef3c7); border: 1px solid #fdba74; border-radius: 10px;
-      padding: 9px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px;
-      align-items: center; justify-content: space-between; font-size: 13px; cursor: pointer;
+    /* 統一輸入工作區（對應手繪圖） */
+    .workspace-box {
+      border: 1px solid #cbd5e1; border-radius: 14px; background: #f8fafc;
+      padding: 12px; margin-bottom: 10px;
     }
+    .workspace-head {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    }
+    .input-dual-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: stretch;
+    }
+    @media (max-width: 880px) { .input-dual-grid { grid-template-columns: 1fr; } }
 
-    .hub-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 860px) { .hub-grid { grid-template-columns: 1fr; } }
-    .hub-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-    .hub-title { font-weight: 800; font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .focus-item {
+    .pane-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pane-title {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-weight: 800; font-size: 13.5px; color: #0f172a;
+    }
+    .compact-meta { display: grid; grid-template-columns: 1fr 1fr 0.9fr; gap: 6px; }
+    @media (max-width: 540px) { .compact-meta { grid-template-columns: 1fr; } }
+    .voice-guide { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+    .preview-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preview-chip { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 3px 7px; font-size: 11.5px; display: flex; align-items: center; gap: 5px; }
+
+    /* 右欄快速待辦列表 */
+    .quick-todo-wrap {
+      border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 2px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .quick-todo-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid var(--warn);
-      padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; font-size: 12.5px;
     }
-    .audit-box { background: linear-gradient(135deg, #eff6ff, #f0fdf4); border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; }
+    .quick-todo-item.urgent { border-left: 4px solid var(--danger); background: #fff5f5; }
+    .quick-todo-item.soon { border-left: 4px solid var(--warn); }
+    .quick-todo-item.future { border-left: 4px solid var(--primary); }
 
-    .input-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .voice-guide { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px; }
-    .preview-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-    .preview-chip { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+    /* 縮小版 Top 3 + AI 審視條 */
+    .compact-hub {
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; margin-bottom: 12px;
+    }
+    @media (max-width: 860px) { .compact-hub { grid-template-columns: 1fr; } }
+    .mini-hub-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-size: 12.5px;
+    }
+    .mini-hub-audit {
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4); border: 1px solid #bfdbfe; border-radius: 10px; padding: 8px 11px; font-size: 12.5px;
+    }
+    .focus-chip {
+      display: inline-flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #e2e8f0;
+      border-left: 3px solid var(--warn); border-radius: 6px; padding: 3px 7px; font-size: 12px; margin: 2px 4px 2px 0;
+    }
 
-    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .view-tab { padding: 8px 15px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .view-tab { padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
     .view-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
 
-    .rec-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
-    .rec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; margin-bottom: 10px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .rec-card { border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px; background: #fff; }
+    .rec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .b-subj { background: #dbeafe; color: #1e40af; }
     .b-type { background: #f1f5f9; color: #334155; }
     .b-score { background: #dcfce7; color: #166534; }
@@ -113,26 +153,26 @@
     .b-gray { background: #f1f5f9; color: #475569; }
 
     .todo-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
-      background: #fff; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; margin-bottom: 9px;
+      background: #fff; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
     }
     .todo-card.urgent { border-left: 5px solid var(--danger); }
     .todo-card.soon { border-left: 5px solid var(--warn); }
     .todo-card.future { border-left: 5px solid var(--primary); }
     .todo-card.done { background: #f8fafc; opacity: 0.78; border-left: 5px solid var(--success); }
     .todo-check {
-      width: 24px; height: 24px; border-radius: 7px; border: 2px solid #94a3b8; background: #fff;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; margin-top: 2px;
+      width: 21px; height: 21px; border-radius: 6px; border: 2px solid #94a3b8; background: #fff;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
     }
     .todo-check.checked { background: var(--success); border-color: var(--success); color: #fff; }
-    .todo-scope { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; margin-top: 6px; color: #1e3a8a; }
+    .todo-scope { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 5px 9px; font-size: 12px; margin-top: 5px; color: #1e3a8a; }
 
     .rec-cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
     @media (max-width: 820px) { .rec-cols { grid-template-columns: 1fr; } }
     .mistake-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 12.5px; }
 
     .mm-branch { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
-    .mm-branch-title { font-weight: 800; font-size: 15px; color: var(--primary); margin-bottom: 8px; }
+    .mm-branch-title { font-weight: 800; font-size: 14.5px; color: var(--primary); margin-bottom: 8px; }
     .mm-skill { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
     .mm-point { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 6px; margin-top: 5px; font-size: 12.5px; background: #f8fafc; }
     .mm-horizontal { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; }
@@ -185,101 +225,107 @@
   </div>
 
   <div class="main-panel">
+    <!-- 最頂層：全域科目篩選 -->
     <div class="subject-bar">
       <div class="pill-group" id="subjectPills"></div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input type="text" id="searchInput" placeholder="搜尋課題 / 錯題 / 家課..." oninput="renderCurrentView()" style="width:210px;" />
+      <input type="text" id="searchInput" placeholder="搜尋課題 / 錯題 / 家課..." oninput="renderCurrentView()" style="width:210px;" />
+    </div>
+
+    <!-- 統一雙欄輸入工作區（完全對齊手繪圖） -->
+    <div class="workspace-box" id="inputSection">
+      <div class="workspace-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:15px;color:#0f172a;">📥 輸入資料</strong>
+          <div class="pill-group" id="inputSubjectPills"></div>
+        </div>
+        <button class="btn btn-sm" id="inputToggleBtn" onclick="toggleInputPanel()">🔼 收合輸入區</button>
+      </div>
+
+      <div id="inputBody" class="input-dual-grid">
+        <!-- 左欄：記錄學習 / 上載 -->
+        <div class="pane-card">
+          <div class="pane-title">
+            <span>📝 記錄學習 / 上載……</span>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btnRecVoice" onclick="toggleVoiceRecord()">🎙️ 錄音</button>
+              <button class="btn btn-sm" onclick="startSpeechToText()">🗣️ 轉文字</button>
+              <button class="btn btn-sm" onclick="toggleManualForm()">✍️ 手動</button>
+              <button class="btn btn-sm" onclick="document.getElementById('voiceGuideBox').classList.toggle('hidden')" title="語音小提示">💡</button>
+            </div>
+          </div>
+
+          <div id="voiceGuideBox" class="voice-guide hidden">
+            💡 <b>Hayden 語音三句提示</b>：1.「今日學咗咩…」➔ 2.「我掌握咗…」➔ 3.「仲未掌握…」；上載會自動套用上方選中的科目（選「自動」則由 AI 判斷）。
+          </div>
+
+          <div class="compact-meta">
+            <select id="inEntryType">
+              <option value="">類型：AI 自動</option>
+              <option value="daily_voice">🎙️ 每日語音</option>
+              <option value="homework">📝 功課/工作紙</option>
+              <option value="test_paper">💯 測驗/試卷</option>
+            </select>
+            <input type="date" id="inDate" />
+            <input type="text" id="inScore" placeholder="分數(如 86/100)" />
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <label class="btn btn-teal btn-sm" style="cursor:pointer;">
+              📷 選取相片 / PDF / 錄音檔
+              <input type="file" id="inFiles" multiple accept="image/*,application/pdf,audio/*,.m4a,.mp3,.wav" class="hidden" onchange="onFilesSelected(event)" />
+            </label>
+            <span id="fileQueueInfo" style="font-size:11.5px;color:var(--muted);"></span>
+          </div>
+          <div class="preview-strip" id="filePreviewStrip"></div>
+
+          <textarea id="inText" rows="2" placeholder="輸入補充筆記、口述文字或題目..."></textarea>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary btn-sm" onclick="submitAnalysis()" id="btnSubmitAnalyze">✨ AI 分析並存檔</button>
+            <button class="btn btn-sm" onclick="submitBatchAudios()" id="btnBatchAudio">📦 批次語音分析</button>
+            <button class="btn btn-sm" onclick="clearInputs()">清空</button>
+            <span id="analyzeMsg" style="font-size:12px;color:var(--primary);font-weight:700;"></span>
+          </div>
+        </div>
+
+        <!-- 右欄：家課 / To-do-list（上載＋最近待辦可直接打勾） -->
+        <div class="pane-card">
+          <div class="pane-title">
+            <span>✅ 家課 / To-do-list</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-sm btn-primary" onclick="openTodoModal()">➕ 手動新增</button>
+              <button class="btn btn-sm" onclick="switchView('todos')">全部 ➔</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <label class="btn btn-teal btn-sm" style="cursor:pointer;">
+              📷 拍家課冊相片
+              <input type="file" id="diaryFiles" multiple accept="image/*,application/pdf" class="hidden" onchange="onDiaryFilesSelected(event)" />
+            </label>
+            <button class="btn btn-primary btn-sm" id="btnAnalyzeDiary" onclick="submitHomeworkDiary()">✨ AI 建待辦</button>
+            <span id="diaryMsg" style="font-size:11.5px;color:var(--primary);font-weight:700;"></span>
+          </div>
+          <div class="preview-strip" id="diaryPreview"></div>
+          <textarea id="diaryText" rows="1" placeholder="貼手冊/群組文字（例：16/1 數學小測：分數除法）..."></textarea>
+
+          <div class="quick-todo-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);">
+              <span id="quickTodoHeading">⏳ 最近未完成待辦（可直接打勾）</span>
+            </div>
+            <div id="quickTodoList"></div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- 近期家課 & 測驗到期速覽條 -->
-    <div id="todoBanner" class="todo-banner hidden" onclick="switchView('todos')"></div>
+    <!-- 縮小版 Top 3 + AI 進度審視（置於輸入區正下方，緊湊省空間） -->
+    <div id="hubSection"></div>
 
-    <div class="hub-grid" id="hubSection">
-      <div class="hub-card">
-        <div class="hub-title">
-          <span>📌 Hayden 本科 Top 3 必溫重點</span>
-          <button class="btn btn-sm" onclick="addManualFocus()">＋ 加重點</button>
-        </div>
-        <div id="pinnedFocusList"></div>
-      </div>
-      <div class="audit-box">
-        <div class="hub-title">
-          <span>🧠 AI 強大審視 ＆ 進度回饋</span>
-          <button class="btn btn-sm btn-primary" onclick="runAiAudit()" id="btnAudit">🔍 立即審視進度</button>
-        </div>
-        <div id="aiAuditBody" style="font-size:13px; color:#334155;"></div>
-      </div>
-    </div>
-
-    <div class="input-box" id="inputSection">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <strong style="font-size:14px;">📥 記錄學習 / 上載功課工作紙 / 測驗卷</strong>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sm" id="btnRecVoice" onclick="toggleVoiceRecord()">🎙️ 現場錄音</button>
-          <button class="btn btn-sm" onclick="startSpeechToText()">🗣️ 廣東話轉文字</button>
-          <button class="btn btn-sm" onclick="toggleManualForm()">✍️ 純手動建立</button>
-        </div>
-      </div>
-
-      <div class="voice-guide">
-        💡 <b>Hayden 語音溫習小提示（講三句）</b>：1.「今日學咗咩內容…」 ➔ 2.「我已經掌握咗…」 ➔ 3.「我仲未掌握／唔係好熟…」｜
-        <b>影相上載</b>：可直接選多張功課、工作紙或測驗卷（若要拍照每日<b>家課冊</b>建待辦，請點下方「<b>✅ 家課 & 測驗 To-Do</b>」分頁！）。
-      </div>
-
-      <div class="input-grid">
-        <div>
-          <label style="font-size:12px; color:var(--muted);">科目</label>
-          <select id="inSubject" style="width:100%;">
-            <option value="">自動判斷（建議揀選）</option>
-            <option value="中國語文">📖 中國語文</option>
-            <option value="英文">🔤 英文</option>
-            <option value="數學">🔢 數學</option>
-            <option value="人文">🌏 人文</option>
-            <option value="科學">🔬 科學</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px; color:var(--muted);">紀錄類型</label>
-          <select id="inEntryType" style="width:100%;">
-            <option value="">AI 自動判斷</option>
-            <option value="daily_voice">🎙️ 每日語音總結</option>
-            <option value="homework">📝 功課 / 工作紙</option>
-            <option value="test_paper">💯 測驗 / 考試卷</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px; color:var(--muted);">日期</label>
-          <input type="date" id="inDate" style="width:100%;" />
-        </div>
-        <div>
-          <label style="font-size:12px; color:var(--muted);">測驗分數（選填）</label>
-          <input type="text" id="inScore" placeholder="例：86/100" style="width:100%;" />
-        </div>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px;">
-        <label class="btn btn-teal" style="cursor:pointer;">
-          📷 選取相片 / PDF / 錄音檔（可多選）
-          <input type="file" id="inFiles" multiple accept="image/*,application/pdf,audio/*,.m4a,.mp3,.wav" class="hidden" onchange="onFilesSelected(event)" />
-        </label>
-        <span id="fileQueueInfo" style="font-size:12.5px; color:var(--muted);"></span>
-      </div>
-      <div class="preview-strip" id="filePreviewStrip"></div>
-
-      <textarea id="inText" rows="2" placeholder="輸入補充文字，或貼上口述內容／題目文字..."></textarea>
-
-      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center;">
-        <button class="btn btn-primary" onclick="submitAnalysis()" id="btnSubmitAnalyze">✨ AI 分析並存檔</button>
-        <button class="btn" onclick="submitBatchAudios()" id="btnBatchAudio">📦 批次語音逐個分析</button>
-        <button class="btn btn-sm" onclick="clearInputs()">清空</button>
-        <span id="analyzeMsg" style="font-size:12.5px; color:var(--primary); font-weight:600;"></span>
-      </div>
-    </div>
-
+    <!-- 下方五大瀏覽與溫習分頁 -->
     <div class="view-tabs">
-      <button class="view-tab active" data-view="todos" onclick="switchView('todos')">✅ 家課 & 測驗 To-Do <span id="todoTabCount"></span></button>
-      <button class="view-tab" data-view="records" onclick="switchView('records')">📋 學習紀錄表</button>
+      <button class="view-tab active" data-view="records" onclick="switchView('records')">📋 學習紀錄表</button>
+      <button class="view-tab" data-view="todos" onclick="switchView('todos')">✅ 全部 To-Do 管理 <span id="todoTabCount"></span></button>
       <button class="view-tab" data-view="mindmap" onclick="switchView('mindmap')">🗺️ 溫習腦地圖</button>
       <button class="view-tab" data-view="curriculum" onclick="switchView('curriculum')">📚 課程與學校範圍</button>
       <button class="view-tab" data-view="quiz" onclick="switchView('quiz')">📝 針對性出 Quiz / 試卷</button>
@@ -297,6 +343,15 @@
 <script>
 const STUDENT_NAME = "Hayden";
 const SUBJECT_LIST = ["中國語文", "英文", "數學", "人文", "科學"];
+const SUBJECT_SHORT = { "全部": "全部", "中國語文": "中文", "英文": "英文", "數學": "數學", "人文": "人文", "科學": "科學" };
+const INPUT_PILLS = [
+  { key: "", label: "自動" },
+  { key: "中國語文", label: "中" },
+  { key: "英文", label: "英" },
+  { key: "數學", label: "數" },
+  { key: "人文", label: "人" },
+  { key: "科學", label: "科" }
+];
 const TODO_SUBJECTS = ["中國語文", "英文", "數學", "人文", "科學", "其他"];
 const TODO_TYPES = ["功課", "默書", "測驗", "考試", "帶物品"];
 const TYPE_LABELS = {
@@ -330,7 +385,9 @@ let APP = {
   identity: localStorage.getItem("study_identity") || "parent",
   currentStudent: STUDENT_NAME,
   currentSubject: "全部",
-  currentView: "todos",
+  inputSubject: "",
+  inputCollapsed: false,
+  currentView: "records",
   frameworks: {},
   records: [],
   studentHubs: {},
@@ -356,11 +413,12 @@ window.addEventListener("DOMContentLoaded", () => {
   const idSel = document.getElementById("identitySelect");
   if ([...idSel.options].some(o => o.value === APP.identity)) idSel.value = APP.identity;
   const p = new URLSearchParams(window.location.search);
-  if (p.get("view")) APP.currentView = p.get("view");
   if (p.get("mode") === "share" || p.get("mode") === "coach") {
     APP.isShareMode = true;
     APP.shareParams = { student: p.get("student") || STUDENT_NAME, ids: p.get("ids"), sig: p.get("sig") };
     APP.currentView = "records";
+  } else if (p.get("view")) {
+    APP.currentView = p.get("view");
   }
   syncViewTabHighlight();
   if (!APP.gasUrl) {
@@ -386,6 +444,12 @@ function saveManualGasUrl() {
   localStorage.setItem("study_gas_url", v);
   document.getElementById("setupUrlBar").classList.add("hidden");
   loadData();
+}
+
+function toggleInputPanel() {
+  APP.inputCollapsed = !APP.inputCollapsed;
+  document.getElementById("inputBody").classList.toggle("hidden", APP.inputCollapsed);
+  document.getElementById("inputToggleBtn").textContent = APP.inputCollapsed ? "🔽 展開輸入區" : "🔼 收合輸入區";
 }
 
 function esc(str) {
@@ -473,7 +537,8 @@ function onIdentityChange() {
 
 function renderAll() {
   renderSubjectPills();
-  renderTodoBanner();
+  renderInputSubjectPills();
+  renderQuickTodoBox();
   renderHub();
   renderCurrentView();
 }
@@ -481,18 +546,30 @@ function renderAll() {
 function renderSubjectPills() {
   const list = ["全部", ...SUBJECT_LIST];
   document.getElementById("subjectPills").innerHTML = list.map(subj =>
-    `<button class="pill ${subj === APP.currentSubject ? "active" : ""}" onclick="selectSubject('${esc(subj)}')">${esc(subj)}</button>`
+    `<button class="pill ${subj === APP.currentSubject ? "active" : ""}" onclick="selectSubject('${esc(subj)}')">${esc(SUBJECT_SHORT[subj] || subj)}</button>`
   ).join("");
 }
 
 function selectSubject(subj) {
   APP.currentSubject = subj;
-  if (subj !== "全部") document.getElementById("inSubject").value = subj;
+  APP.inputSubject = subj === "全部" ? "" : subj;
   renderAll();
 }
 
+function renderInputSubjectPills() {
+  document.getElementById("inputSubjectPills").innerHTML = INPUT_PILLS.map(p =>
+    `<button class="mini-pill ${p.key === APP.inputSubject ? "active" : ""}" onclick="selectInputSubject('${esc(p.key)}')">${esc(p.label)}</button>`
+  ).join("");
+}
+
+function selectInputSubject(subjKey) {
+  APP.inputSubject = subjKey;
+  renderInputSubjectPills();
+  renderQuickTodoBox();
+}
+
 // ==========================================
-// 家課 & 測驗 To-Do List 計算與渲染
+// 家課 & 測驗 To-Do（右欄速覽 ＋ 完整管理分頁）
 // ==========================================
 
 function calcDaysLeft(deadlineStr) {
@@ -507,45 +584,60 @@ function calcDaysLeft(deadlineStr) {
 
 function getDeadlineBadge(todo) {
   if (todo.status === "done") {
-    return { cls: "b-green", cardCls: "done", text: `✅ 已完成${todo.completed_at ? " (" + todo.completed_at.slice(5, 10) + ")" : ""}` };
+    return { cls: "b-green", cardCls: "done", shortText: "✅ 已完成", text: `✅ 已完成${todo.completed_at ? " (" + todo.completed_at.slice(5, 10) + ")" : ""}` };
   }
   const diff = calcDaysLeft(todo.deadline);
-  if (diff === null) return { cls: "b-gray", cardCls: "future", text: "未設限期" };
-  if (diff < 0) return { cls: "b-red", cardCls: "urgent", text: `🔴 已逾期 ${Math.abs(diff)} 天 (${todo.deadline})` };
-  if (diff === 0) return { cls: "b-red", cardCls: "urgent", text: `🔥 今日到期 (${todo.deadline})` };
-  if (diff === 1) return { cls: "b-yellow", cardCls: "soon", text: `⚡ 明日到期 (${todo.deadline})` };
-  if (diff <= 7) return { cls: "b-yellow", cardCls: "soon", text: `⏳ 還有 ${diff} 天 (${todo.deadline})` };
-  return { cls: "b-blue", cardCls: "future", text: `📅 還有 ${diff} 天 (${todo.deadline})` };
+  if (diff === null) return { cls: "b-gray", cardCls: "future", shortText: "未設限期", text: "未設限期" };
+  if (diff < 0) return { cls: "b-red", cardCls: "urgent", shortText: `🔴 逾期${Math.abs(diff)}天`, text: `🔴 已逾期 ${Math.abs(diff)} 天 (${todo.deadline})` };
+  if (diff === 0) return { cls: "b-red", cardCls: "urgent", shortText: "🔥 今日到期", text: `🔥 今日到期 (${todo.deadline})` };
+  if (diff === 1) return { cls: "b-yellow", cardCls: "soon", shortText: "⚡ 明日到期", text: `⚡ 明日到期 (${todo.deadline})` };
+  if (diff <= 7) return { cls: "b-yellow", cardCls: "soon", shortText: `⏳ ${diff}天`, text: `⏳ 還有 ${diff} 天 (${todo.deadline})` };
+  return { cls: "b-blue", cardCls: "future", shortText: `📅 ${diff}天`, text: `📅 還有 ${diff} 天 (${todo.deadline})` };
 }
 
-function renderTodoBanner() {
-  const pending = APP.todos.filter(t => t.student === STUDENT_NAME && t.status === "pending");
+function renderQuickTodoBox() {
+  const allPending = APP.todos.filter(t => t.student === STUDENT_NAME && t.status === "pending");
   const tabCountEl = document.getElementById("todoTabCount");
-  if (tabCountEl) tabCountEl.textContent = pending.length ? `(${pending.length})` : "";
+  if (tabCountEl) tabCountEl.textContent = allPending.length ? `(${allPending.length})` : "";
 
-  const banner = document.getElementById("todoBanner");
-  if (!pending.length || APP.isShareMode) {
-    banner.classList.add("hidden");
+  const activeSubj = APP.inputSubject || (APP.currentSubject !== "全部" ? APP.currentSubject : "");
+  const list = activeSubj ? allPending.filter(t => t.subject === activeSubj) : allPending;
+
+  const headingEl = document.getElementById("quickTodoHeading");
+  if (headingEl) {
+    headingEl.textContent = activeSubj
+      ? `⏳ 【${activeSubj}】最近未完成 (${list.length})`
+      : `⏳ 最近未完成待辦 (${list.length} 項｜可直接打勾)`;
+  }
+
+  const box = document.getElementById("quickTodoList");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:6px 0;">🎉 ${activeSubj ? activeSubj + " " : ""}暫時沒有未完成待辦！</div>`;
     return;
   }
-  const urgentCount = pending.filter(t => {
-    const d = calcDaysLeft(t.deadline);
-    return d !== null && d <= 1;
-  }).length;
-  const tests = pending.filter(t => ["測驗", "考試", "默書"].includes(t.task_type));
-  const nextTestText = tests.length
-    ? `｜最近預告：<b>${esc(tests[0].subject)} ${esc(tests[0].task_type)}</b>（${esc(getDeadlineBadge(tests[0]).text)}）`
-    : "";
 
-  banner.classList.remove("hidden");
-  banner.innerHTML = `
-    <div>
-      ⏰ <b>Hayden 目前共有 ${pending.length} 項待辦</b>
-      ${urgentCount ? `<span class="badge b-red">🔥 ${urgentCount} 項今/明到期</span>` : ""}
-      ${nextTestText}
-    </div>
-    <span style="color:var(--primary);font-weight:700;">點此打開家課 To-Do ➔</span>
-  `;
+  box.innerHTML = list.slice(0, 4).map(t => {
+    const dl = getDeadlineBadge(t);
+    const isTest = ["測驗", "考試", "默書"].includes(t.task_type);
+    return `
+      <div class="quick-todo-item ${dl.cardCls}">
+        <div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;">
+          <button class="todo-check" onclick="toggleTodo('${esc(t.id)}')" title="標記已完成"></button>
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+              <span class="badge ${dl.cls}">${esc(dl.shortText)}</span>
+              <span class="badge b-subj">${esc(SUBJECT_SHORT[t.subject] || t.subject)}</span>
+              ${isTest ? `<span class="badge b-yellow">🚨${esc(t.task_type)}</span>` : ""}
+              <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.title)}</span>
+            </div>
+            ${t.scope ? `<div style="font-size:11px;color:var(--primary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📚 ${esc(t.scope)}</div>` : ""}
+          </div>
+        </div>
+        <button class="btn btn-sm" onclick="openTodoModal('${esc(t.id)}')" title="修改">✏️</button>
+      </div>
+    `;
+  }).join("") + (list.length > 4 ? `<div style="text-align:right;font-size:11.5px;"><a href="javascript:void(0)" onclick="switchView('todos')" style="color:var(--primary);font-weight:700;text-decoration:none;">還有 ${list.length - 4} 項，查看全部 ➔</a></div>` : "");
 }
 
 async function onDiaryFilesSelected(ev) {
@@ -568,11 +660,11 @@ function renderDiaryFilePreview() {
 async function submitHomeworkDiary() {
   if (!(await ensureSecret())) return;
   const txt = (document.getElementById("diaryText") && document.getElementById("diaryText").value.trim()) || "";
-  if (!APP.pendingDiaryFiles.length && !txt) return alert("請先拍照／選取家課冊相片，或輸入手冊文字！");
+  if (!APP.pendingDiaryFiles.length && !txt) return alert("請先拍家課冊相片，或輸入手冊文字！");
   const btn = document.getElementById("btnAnalyzeDiary");
   const msg = document.getElementById("diaryMsg");
   btn.disabled = true;
-  msg.textContent = "⏳ AI 正在識別手冊功課、測驗範圍與推算 Deadline...";
+  msg.textContent = "⏳ AI 識別中...";
   try {
     const res = await apiPost({
       action: "analyzeHomeworkDiary",
@@ -587,20 +679,16 @@ async function submitHomeworkDiary() {
     if (document.getElementById("diaryText")) document.getElementById("diaryText").value = "";
     if (document.getElementById("diaryFiles")) document.getElementById("diaryFiles").value = "";
     renderDiaryFilePreview();
-    renderTodoBanner();
-    renderTodosView();
-    const msgEl = document.getElementById("diaryMsg");
-    if (msgEl) {
-      let info = `✅ 已新增 ${res.addedCount} 項待辦！`;
-      if (res.updatedCount) info += ` 更新了 ${res.updatedCount} 項測驗範圍。`;
-      if (res.skippedItems && res.skippedItems.length) info += ` （自動略過 ${res.skippedItems.length} 項重複提醒）`;
-      msgEl.textContent = info;
-    }
+    renderQuickTodoBox();
+    if (APP.currentView === "todos") renderTodosView();
+    let info = `✅ 新增 ${res.addedCount} 項`;
+    if (res.updatedCount) info += `・更新 ${res.updatedCount} 項範圍`;
+    msg.textContent = info;
   } catch (e) {
     alert("識別家課冊失敗：" + e.message);
-    if (msg) msg.textContent = "";
+    msg.textContent = "";
   } finally {
-    if (document.getElementById("btnAnalyzeDiary")) document.getElementById("btnAnalyzeDiary").disabled = false;
+    btn.disabled = false;
   }
 }
 
@@ -619,30 +707,8 @@ function renderTodosView() {
     return true;
   });
 
-  const uploadCard = `
-    <div class="rec-card" style="background:#f8fafc;border-style:dashed;border-color:#94a3b8;">
-      <div class="hub-title">
-        <span>📸 每日家課冊拍照 ➔ 自動建立待辦 ＆ 測驗預告</span>
-        <button class="btn btn-primary btn-sm" onclick="openTodoModal()">➕ 手動新增待辦</button>
-      </div>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
-        拍下 Hayden 的手冊／家課冊，AI 會自動分拆「日常功課」與「幾星期後的測驗及範圍」，並自動防重複。
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
-        <label class="btn btn-teal" style="cursor:pointer;">
-          📷 拍照／選取家課冊相片
-          <input type="file" id="diaryFiles" multiple accept="image/*,application/pdf" class="hidden" onchange="onDiaryFilesSelected(event)" />
-        </label>
-        <button class="btn btn-primary" id="btnAnalyzeDiary" onclick="submitHomeworkDiary()">✨ AI 識別並建立 To-Do</button>
-        <span id="diaryMsg" style="font-size:12.5px;color:var(--primary);font-weight:700;"></span>
-      </div>
-      <div class="preview-strip" id="diaryPreview"></div>
-      <textarea id="diaryText" rows="2" placeholder="亦可直接貼上或輸入家長群組/手冊文字（例：16/1 數學小測：分數除法及面積）..."></textarea>
-    </div>
-  `;
-
   const filterBar = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center;justify-content:space-between;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;justify-content:space-between;">
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
         <button class="btn btn-sm ${APP.todoFilter==="pending"?"btn-primary":""}" onclick="APP.todoFilter='pending';renderTodosView()">⏳ 全部未完成</button>
         <button class="btn btn-sm ${APP.todoFilter==="homework"?"btn-primary":""}" onclick="APP.todoFilter='homework';renderTodosView()">📝 日常功課</button>
@@ -650,7 +716,10 @@ function renderTodosView() {
         <button class="btn btn-sm ${APP.todoFilter==="done"?"btn-primary":""}" onclick="APP.todoFilter='done';renderTodosView()">✅ 已完成</button>
         <button class="btn btn-sm ${APP.todoFilter==="all"?"btn-primary":""}" onclick="APP.todoFilter='all';renderTodosView()">🗂️ 顯示全部</button>
       </div>
-      <span style="font-size:12px;color:var(--muted);">共 ${filtered.length} 項</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:12px;color:var(--muted);">共 ${filtered.length} 項</span>
+        <button class="btn btn-sm btn-primary" onclick="openTodoModal()">➕ 新增待辦</button>
+      </div>
     </div>
   `;
 
@@ -660,26 +729,26 @@ function renderTodosView() {
     const isCoreSubj = SUBJECT_LIST.includes(t.subject);
     return `
       <div class="todo-card ${dl.cardCls}">
-        <div style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:260px;">
-          <button class="todo-check ${t.status==="done"?"checked":""}" onclick="toggleTodo('${esc(t.id)}')" title="切換完成狀態">
+        <div style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:250px;">
+          <button class="todo-check ${t.status==="done"?"checked":""}" style="margin-top:2px;" onclick="toggleTodo('${esc(t.id)}')">
             ${t.status === "done" ? "✓" : ""}
           </button>
           <div style="flex:1;">
-            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:3px;">
               <span class="badge ${dl.cls}">${esc(dl.text)}</span>
               <span class="badge b-subj">${esc(t.subject)}</span>
               <span class="badge ${isTest?"b-yellow":"b-type"}">${isTest?"🚨":"📝"} ${esc(t.task_type)}</span>
             </div>
-            <div style="font-weight:700;font-size:15px;${t.status==="done"?"text-decoration:line-through;color:var(--muted);":""}">
+            <div style="font-weight:700;font-size:14.5px;${t.status==="done"?"text-decoration:line-through;color:var(--muted);":""}">
               ${esc(t.title)}
             </div>
             ${t.scope ? `<div class="todo-scope"><b>📚 範圍：</b>${esc(t.scope)}</div>` : ""}
-            <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">紀錄日期：${esc(t.source_date || "-")}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">紀錄日期：${esc(t.source_date || "-")}</div>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
           ${t.photo_url ? `<a class="btn btn-sm" href="${esc(t.photo_url)}" target="_blank">🖼️ 手冊</a>` : ""}
-          ${isTest && isCoreSubj && t.status === "pending" ? `<button class="btn btn-sm btn-teal" onclick="goQuizFromTodo('${esc(t.subject)}')">📝 出練習Quiz</button>` : ""}
+          ${isTest && isCoreSubj && t.status === "pending" ? `<button class="btn btn-sm btn-teal" onclick="goQuizFromTodo('${esc(t.subject)}')">📝 出 Quiz</button>` : ""}
           ${isTest && isCoreSubj && t.scope ? `<button class="btn btn-sm" onclick="syncTodoToCurriculum('${esc(t.id)}')">🎯 同步範圍</button>` : ""}
           <button class="btn btn-sm" onclick="openTodoModal('${esc(t.id)}')">✏️ 修改</button>
           <button class="btn btn-sm btn-danger" onclick="deleteTodo('${esc(t.id)}')">🗑️</button>
@@ -688,8 +757,7 @@ function renderTodosView() {
     `;
   }).join("") : `<div class="rec-card" style="text-align:center;color:var(--muted);">這個分類目前沒有待辦事項！</div>`;
 
-  el.innerHTML = uploadCard + filterBar + listHtml;
-  renderDiaryFilePreview();
+  el.innerHTML = filterBar + listHtml;
 }
 
 async function toggleTodo(id) {
@@ -697,21 +765,22 @@ async function toggleTodo(id) {
   const res = await apiPost({ action: "toggleTodo", id: id });
   if (res.ok) {
     APP.todos = res.todos || [];
-    renderTodoBanner();
-    renderTodosView();
+    renderQuickTodoBox();
+    if (APP.currentView === "todos") renderTodosView();
   } else alert(res.error || "更新失敗");
 }
 
 function openTodoModal(todoId) {
   const t = todoId ? APP.todos.find(x => x.id === todoId) : null;
-  const defSubj = t ? t.subject : (APP.currentSubject !== "全部" ? APP.currentSubject : "數學");
+  const fallbackSubj = APP.inputSubject || (APP.currentSubject !== "全部" ? APP.currentSubject : "數學");
+  const defSubj = t ? t.subject : fallbackSubj;
   const defType = t ? t.task_type : "功課";
   const defDate = t && t.deadline ? t.deadline : getLocalTodayStr();
   const defStatus = t ? t.status : "pending";
 
   document.getElementById("modalContent").innerHTML = `
     <h3>${t ? "✏️ 修改待辦事項" : "➕ 手動新增待辦事項"}</h3>
-    <div class="input-grid">
+    <div class="compact-meta" style="margin-bottom:8px;">
       <div>
         <label style="font-size:12px;color:var(--muted);">科目</label>
         <select id="tdSubj" style="width:100%;">${TODO_SUBJECTS.map(s => `<option value="${s}" ${s===defSubj?"selected":""}>${s}</option>`).join("")}</select>
@@ -721,16 +790,16 @@ function openTodoModal(todoId) {
         <select id="tdType" style="width:100%;">${TODO_TYPES.map(tp => `<option value="${tp}" ${tp===defType?"selected":""}>${tp}</option>`).join("")}</select>
       </div>
       <div>
-        <label style="font-size:12px;color:var(--muted);">Deadline 到期日</label>
-        <input type="date" id="tdDeadline" value="${esc(defDate)}" style="width:100%;" />
-      </div>
-      <div>
         <label style="font-size:12px;color:var(--muted);">完成狀態</label>
         <select id="tdStatus" style="width:100%;">
           <option value="pending" ${defStatus==="pending"?"selected":""}>⏳ 未完成</option>
           <option value="done" ${defStatus==="done"?"selected":""}>✅ 已完成</option>
         </select>
       </div>
+    </div>
+    <div style="margin-bottom:8px;">
+      <label style="font-size:12px;color:var(--muted);">Deadline 到期日</label>
+      <input type="date" id="tdDeadline" value="${esc(defDate)}" style="width:100%;" />
     </div>
     <div style="margin-bottom:8px;">
       <label style="font-size:12px;color:var(--muted);">待辦標題（功課內容／測驗名稱）</label>
@@ -768,8 +837,8 @@ async function saveTodoFromModal(id) {
   if (res.ok) {
     APP.todos = res.todos || [];
     closeModal();
-    renderTodoBanner();
-    renderTodosView();
+    renderQuickTodoBox();
+    if (APP.currentView === "todos") renderTodosView();
   } else alert(res.error || "儲存失敗");
 }
 
@@ -779,8 +848,8 @@ async function deleteTodo(id) {
   const res = await apiPost({ action: "deleteTodo", id: id });
   if (res.ok) {
     APP.todos = res.todos || [];
-    renderTodoBanner();
-    renderTodosView();
+    renderQuickTodoBox();
+    if (APP.currentView === "todos") renderTodosView();
   } else alert(res.error || "刪除失敗");
 }
 
@@ -804,13 +873,14 @@ async function syncTodoToCurriculum(todoId) {
 
 function goQuizFromTodo(subj) {
   APP.currentSubject = subj;
+  APP.inputSubject = subj;
   APP.currentView = "quiz";
   syncViewTabHighlight();
   renderAll();
 }
 
 // ==========================================
-// 原有 Hub / 多模態分析 / 紀錄 / 腦地圖 / 課程 / Quiz
+// 縮小版 Top 3 ＋ AI 進度審視列（置於輸入區正下方）
 // ==========================================
 
 function getSubHub(subject) {
@@ -824,43 +894,80 @@ function getSubHub(subject) {
 }
 
 function renderHub() {
-  const subj = APP.currentSubject === "全部" ? "數學" : APP.currentSubject;
+  const el = document.getElementById("hubSection");
+  if (!el || APP.isShareMode) return;
+
+  if (APP.currentSubject === "全部") {
+    el.innerHTML = `
+      <div class="mini-hub-card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;color:var(--muted);">
+        <span>📌 <b>Top 3 必溫重點</b> 與 <b>🧠 AI 進度審視</b>：點選上方單一科目（中 / 英 / 數 / 人 / 科）即展開。</span>
+      </div>
+    `;
+    return;
+  }
+
+  const subj = APP.currentSubject;
   const hub = getSubHub(subj);
 
-  const pfEl = document.getElementById("pinnedFocusList");
-  if (APP.currentSubject === "全部") {
-    pfEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">👆 請點選上方單一科目（例如「數學」或「中國語文」）查看 Hayden 該科 Top 3 必溫重點。</div>`;
-  } else if (!hub.pinned_focus.length) {
-    pfEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">尚未釘選重點，可按右方「🔍 立即審視進度」或從腦地圖釘選！</div>`;
-  } else {
-    pfEl.innerHTML = hub.pinned_focus.map((item, idx) => `
-      <div class="focus-item">
-        <span><b>#${idx + 1}</b> ${esc(item)}</span>
-        <button class="btn btn-sm" onclick="removeFocus(${idx})">✕</button>
-      </div>
-    `).join("");
-  }
+  const focusChips = hub.pinned_focus.length
+    ? hub.pinned_focus.map((item, idx) =>
+        `<span class="focus-chip"><b>#${idx + 1}</b> ${esc(item)} <span style="cursor:pointer;color:var(--muted);" onclick="removeFocus(${idx})">✕</span></span>`
+      ).join("")
+    : `<span style="color:var(--muted);">尚未釘選重點</span>`;
 
-  const auditEl = document.getElementById("aiAuditBody");
-  if (APP.currentSubject === "全部") {
-    auditEl.innerHTML = `<div style="color:var(--muted);">請選擇單一科目以查看該科學校範圍覆蓋率及 AI 進度回饋。</div>`;
-  } else if (!hub.ai_audit) {
-    auditEl.innerHTML = `尚未執行「${esc(subj)}」進度審視。按右上角「🔍 立即審視進度」，AI 會交叉比對學校範圍、測驗成績與未掌握清單！`;
-  } else {
+  let auditCompact = `<span style="color:var(--muted);">尚未審視「${esc(subj)}」，按右方按鈕即時檢查盲點。</span>`;
+  if (hub.ai_audit) {
     const a = hub.ai_audit;
-    const blindHtml = (a.blind_spots || []).length
-      ? `<div style="margin-top:6px;"><b>⚪ 範圍內未見溫習盲點：</b>${a.blind_spots.map(b => `<span class="badge b-gray">${esc(b)}</span>`).join(" ")}</div>` : "";
-    const weakHtml = (a.top_weaknesses || []).map(w =>
-      `<div style="margin-top:4px;">• <b>${esc(w.topic)}</b>：${esc(w.suggested_action)}</div>`
-    ).join("");
-    const cuesBtn = (a.suggested_top3_cues || []).length
-      ? `<button class="btn btn-sm btn-warn" style="margin-top:6px;" onclick="applySuggestedTop3()">📌 一鍵釘選 AI 建議 Top 3</button>` : "";
-    auditEl.innerHTML = `
-      <div><b>覆蓋率估計：${a.coverage_percent || 0}%</b> <span style="font-size:11px;color:var(--muted);">(${esc(a.generated_at || "")})</span></div>
-      <div style="margin-top:4px; color:#0f766e;">💬 ${esc(a.encouragement || "")}</div>
-      ${blindHtml}${weakHtml}${cuesBtn}
+    auditCompact = `
+      <span class="badge b-subj">覆蓋率 ${a.coverage_percent || 0}%</span>
+      <span style="color:#0f766e;">${esc(a.encouragement || "")}</span>
+      <button class="btn btn-sm" onclick="openAuditDetailModal('${esc(subj)}')">📄 詳情</button>
     `;
   }
+
+  el.innerHTML = `
+    <div class="compact-hub">
+      <div class="mini-hub-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <b>📌 ${esc(subj)} Top 3 必溫</b>
+          <button class="btn btn-sm" onclick="addManualFocus()">＋</button>
+        </div>
+        <div>${focusChips}</div>
+      </div>
+      <div class="mini-hub-audit">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <b>🧠 ${esc(subj)} AI 進度審視</b>
+          <button class="btn btn-sm btn-primary" onclick="runAiAudit()" id="btnAudit">🔍 審視</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">${auditCompact}</div>
+      </div>
+    </div>
+  `;
+}
+
+function openAuditDetailModal(subj) {
+  const a = getSubHub(subj).ai_audit;
+  if (!a) return;
+  const blindHtml = (a.blind_spots || []).length
+    ? `<div style="margin:10px 0;"><b>⚪ 學校範圍內未見溫習盲點：</b><br/>${a.blind_spots.map(b => `<span class="badge b-gray" style="margin:2px;">${esc(b)}</span>`).join(" ")}</div>` : "";
+  const weakHtml = (a.top_weaknesses || []).map(w =>
+    `<div class="mistake-box"><b>🎯 ${esc(w.topic)}</b>：${esc(w.reason)}<br/><span style="color:#0f766e;">建議行動：${esc(w.suggested_action)}</span></div>`
+  ).join("");
+  const cuesBtn = (a.suggested_top3_cues || []).length
+    ? `<button class="btn btn-warn" style="margin-top:10px;" onclick="applySuggestedTop3();closeModal();">📌 一鍵釘選 AI 建議 Top 3</button>` : "";
+
+  document.getElementById("modalContent").innerHTML = `
+    <h3>🧠 ${esc(subj)} AI 強大審視報告 <span class="badge b-subj">覆蓋率 ${a.coverage_percent || 0}%</span></h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">生成時間：${esc(a.generated_at || "")}</div>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;color:#166534;">💬 ${esc(a.encouragement || "")}</div>
+    ${blindHtml}
+    ${weakHtml}
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      ${cuesBtn}
+      <button class="btn" onclick="closeModal()">關閉</button>
+    </div>
+  `;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
 }
 
 async function addManualFocus() {
@@ -902,8 +1009,17 @@ async function runAiAudit() {
     APP.studentHubs = res.studentHubs;
     renderHub();
   } catch (e) { alert("審視失敗：" + e.message); }
-  finally { btn.disabled = false; btn.textContent = "🔍 立即審視進度"; }
+  finally {
+    if (document.getElementById("btnAudit")) {
+      document.getElementById("btnAudit").disabled = false;
+      document.getElementById("btnAudit").textContent = "🔍 審視";
+    }
+  }
 }
+
+// ==========================================
+// 左欄：多模態學習紀錄輸入與分析
+// ==========================================
 
 function compressImageFile(file) {
   return new Promise((resolve, reject) => {
@@ -955,7 +1071,7 @@ function renderFilePreviews() {
   APP.pendingImagesAndPdfs.forEach((f, i) => chips.push(`<div class="preview-chip">🖼️ ${esc(f.fileName)} <button class="btn btn-sm" onclick="APP.pendingImagesAndPdfs.splice(${i},1);renderFilePreviews()">✕</button></div>`));
   APP.pendingAudios.forEach((f, i) => chips.push(`<div class="preview-chip">🎙️ ${esc(f.fileName)} <button class="btn btn-sm" onclick="APP.pendingAudios.splice(${i},1);renderFilePreviews()">✕</button></div>`));
   document.getElementById("filePreviewStrip").innerHTML = chips.join("");
-  document.getElementById("fileQueueInfo").textContent = chips.length ? `已準備 ${APP.pendingImagesAndPdfs.length} 份圖片/PDF ＋ ${APP.pendingAudios.length} 個錄音` : "";
+  document.getElementById("fileQueueInfo").textContent = chips.length ? `已選 ${APP.pendingImagesAndPdfs.length} 圖/PDF + ${APP.pendingAudios.length} 錄音` : "";
 }
 
 function clearInputs() {
@@ -973,12 +1089,12 @@ async function submitAnalysis() {
   if (!APP.pendingImagesAndPdfs.length && !APP.pendingAudios.length && !text) return alert("請上載相片/PDF、錄音，或輸入文字！");
   const btn = document.getElementById("btnSubmitAnalyze");
   const msg = document.getElementById("analyzeMsg");
-  btn.disabled = true; msg.textContent = "⏳ AI 正在分析（約 10–25 秒）...";
+  btn.disabled = true; msg.textContent = "⏳ AI 分析中...";
   try {
     const payload = {
       action: "analyze", student: STUDENT_NAME,
       grade: document.getElementById("gradeSelect").value,
-      subject: document.getElementById("inSubject").value || (APP.currentSubject !== "全部" ? APP.currentSubject : ""),
+      subject: APP.inputSubject || (APP.currentSubject !== "全部" ? APP.currentSubject : ""),
       entryType: document.getElementById("inEntryType").value,
       date: document.getElementById("inDate").value,
       score: document.getElementById("inScore").value.trim(),
@@ -1007,23 +1123,23 @@ async function submitBatchAudios() {
   const total = APP.pendingAudios.length;
   for (let i = 0; i < total; i++) {
     const a = APP.pendingAudios[i];
-    msg.textContent = `⏳ 批次處理 (${i + 1}/${total})：${a.fileName}...`;
+    msg.textContent = `⏳ 批次 (${i + 1}/${total})：${a.fileName}...`;
     const res = await apiPost({
       action: "analyze", student: STUDENT_NAME,
       grade: document.getElementById("gradeSelect").value,
-      subject: document.getElementById("inSubject").value || (APP.currentSubject !== "全部" ? APP.currentSubject : ""),
+      subject: APP.inputSubject || (APP.currentSubject !== "全部" ? APP.currentSubject : ""),
       entryType: "daily_voice", date: document.getElementById("inDate").value,
       audioBase64: a.base64, mimeType: a.mimeType, fileName: a.fileName
     });
     if (res.ok) { APP.records = res.records; APP.studentHubs = res.studentHubs; }
   }
-  clearInputs(); msg.textContent = `✅ 批次完成 ${total} 筆錄音分析！`; renderAll();
+  clearInputs(); msg.textContent = `✅ 批次完成 ${total} 筆錄音！`; renderAll();
 }
 
 async function toggleVoiceRecord() {
   const btn = document.getElementById("btnRecVoice");
   if (APP.mediaRecorder && APP.mediaRecorder.state === "recording") {
-    APP.mediaRecorder.stop(); btn.textContent = "🎙️ 現場錄音"; btn.classList.remove("btn-danger"); return;
+    APP.mediaRecorder.stop(); btn.textContent = "🎙️ 錄音"; btn.classList.remove("btn-danger"); return;
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1037,13 +1153,13 @@ async function toggleVoiceRecord() {
       APP.pendingAudios.push(await readFileAsBase64(file));
       renderFilePreviews();
     };
-    mr.start(); APP.mediaRecorder = mr; btn.textContent = "⏹️ 停止錄音"; btn.classList.add("btn-danger");
+    mr.start(); APP.mediaRecorder = mr; btn.textContent = "⏹️ 停止"; btn.classList.add("btn-danger");
   } catch (e) { alert("無法存取咪高峰：" + e.message); }
 }
 
 function startSpeechToText() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert("此瀏覽器不支援即時語音轉文字，請用「現場錄音」或 Chrome。");
+  if (!SR) return alert("此瀏覽器不支援即時語音轉文字，請用「錄音」或 Chrome。");
   const rec = new SR(); rec.lang = "zh-HK";
   rec.onresult = e => {
     const box = document.getElementById("inText");
@@ -1051,6 +1167,10 @@ function startSpeechToText() {
   };
   rec.start();
 }
+
+// ==========================================
+// 下方五大瀏覽與溫習分頁
+// ==========================================
 
 function syncViewTabHighlight() {
   document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b.dataset.view === APP.currentView));
@@ -1084,12 +1204,12 @@ function renderRecordsView() {
   const el = document.getElementById("viewContainer");
   const recs = getFilteredRecords();
   if (!recs.length) {
-    el.innerHTML = `<div class="rec-card" style="text-align:center;color:var(--muted);">暫時沒有相關溫習紀錄，試試上方錄音或影功課上載！</div>`;
+    el.innerHTML = `<div class="rec-card" style="text-align:center;color:var(--muted);">暫時沒有相關溫習紀錄，試試上方左欄錄音或影功課上載！</div>`;
     return;
   }
   el.innerHTML = recs.map(r => {
     const filesHtml = (r.attachment_urls || []).map((u, idx) =>
-      `<a class="btn btn-sm" href="${esc(u)}" target="_blank">🖼️ 原卷${r.attachment_urls.length > 1 ? idx + 1 : ""}</a>`
+      `<a class="btn btn-sm" href="${esc(u)}" target="_blank">🖼️ 附件${r.attachment_urls.length > 1 ? idx + 1 : ""}</a>`
     ).join(" ");
     const mistakesHtml = (r.mistake_diagnostics || []).map(m => `
       <div class="mistake-box">
@@ -1354,10 +1474,10 @@ function renderCurriculumView() {
     : `<div style="font-size:13px;color:var(--muted);">尚未匯入學校範圍或同步 EDB 細項。</div>`;
 
   el.innerHTML = `
-    <div class="hub-grid">
+    <div class="compact-hub">
       <div class="rec-card">
-        <div class="hub-title"><span>🏫 匯入學校教學／考試範圍（${esc(subj)}・${esc(grade)}）</span></div>
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">把學校派的「考試範圍紙」或「課本目錄」影相／貼文字匯入，AI 會自動標記為今期必考節點。</div>
+        <div class="pane-title" style="margin-bottom:6px;"><span>🏫 匯入學校教學／考試範圍（${esc(subj)}・${esc(grade)}）</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">把學校派的「考試範圍紙」或「課本目錄」影相／貼文字匯入，AI 會自動標記為今期必考節點。</div>
         <input type="text" id="curTerm" value="下學期 / 測驗範圍" style="width:100%;margin-bottom:6px;" />
         <label class="btn btn-teal btn-sm" style="margin-bottom:6px;cursor:pointer;">
           📷 選擇範圍紙相片 / PDF
@@ -1365,18 +1485,18 @@ function renderCurriculumView() {
         </label>
         <span id="curFileCount" style="font-size:12px;margin-left:6px;"></span>
         <textarea id="curText" rows="3" placeholder="或直接貼上學校範圍文字..."></textarea>
-        <button class="btn btn-primary" style="margin-top:8px;" onclick="importSyllabus('${esc(subj)}')">📤 解析並儲存學校範圍</button>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="importSyllabus('${esc(subj)}')">📤 解析並儲存學校範圍</button>
       </div>
       <div class="rec-card">
-        <div class="hub-title">
-          <span>🌐 香港教育局 (EDB) 官方底層框架（${esc(subj)}）</span>
-          <button class="btn btn-sm btn-primary" onclick="syncEdb('${esc(subj)}')">🔄 主動搜尋同步 EDB 細項</button>
+        <div class="pane-title" style="margin-bottom:8px;">
+          <span>🌐 香港教育局 (EDB) 底層框架（${esc(subj)}）</span>
+          <button class="btn btn-sm btn-primary" onclick="syncEdb('${esc(subj)}')">🔄 主動搜尋同步</button>
         </div>
         ${baselineHtml}
       </div>
     </div>
     <div class="rec-card">
-      <div class="hub-title"><span>📋 已存儲課程範圍清單 (${items.length})</span></div>
+      <div class="pane-title" style="margin-bottom:6px;"><span>📋 已存儲課程範圍清單 (${items.length})</span></div>
       ${listHtml}
     </div>
   `;
@@ -1414,7 +1534,7 @@ function renderQuizView() {
 
   const genBar = `
     <div class="rec-card" style="background:#f8fafc;">
-      <div class="hub-title"><span>📝 針對性 Quiz / 試卷生成器（${esc(subj)}）</span></div>
+      <div class="pane-title" style="margin-bottom:8px;"><span>📝 針對性 Quiz / 試卷生成器（${esc(subj)}）</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <select id="qzFocus">
           <option value="weaknesses">🎯 專攻已知常犯錯 ＆ 未掌握項目 (🔴)</option>
@@ -1470,7 +1590,7 @@ function renderQuizView() {
     }).join("");
 
     const submitArea = sub
-      ? `<div class="audit-box" style="margin-bottom:10px;">
+      ? `<div class="mini-hub-audit" style="margin-bottom:10px;">
            <b>📊 批改結果：${esc(sub.graded.score_text)}</b><br/>${esc(sub.graded.overall_feedback)}
            ${(sub.newly_mastered || []).length ? `<div style="margin-top:4px;color:var(--success);font-weight:700;">🎉 學習閉環觸發：已自動將 ${sub.newly_mastered.length} 個弱點升級為 🟢 已掌握！</div>` : ""}
          </div>`
@@ -1482,7 +1602,7 @@ function renderQuizView() {
     bodyHtml = `
       <div class="rec-card">
         <div class="rec-head">
-          <div><b style="font-size:16px;">${esc(activeQ.quiz.title)}</b></div>
+          <div><b style="font-size:15.5px;">${esc(activeQ.quiz.title)}</b></div>
           <button class="btn btn-sm" onclick="printActiveQuiz('${esc(activeQ.id)}')">🖨️ 列印 A4 試卷＋答案</button>
         </div>
         ${submitArea}${qsHtml}
@@ -1562,10 +1682,11 @@ function printActiveQuiz(quizId) {
 }
 
 function toggleManualForm() {
+  const defSubj = APP.inputSubject || (APP.currentSubject !== "全部" ? APP.currentSubject : "數學");
   document.getElementById("modalContent").innerHTML = `
     <h3>✍️ 手動新增 Hayden 溫習紀錄</h3>
-    <div class="input-grid">
-      <select id="mSubj">${SUBJECT_LIST.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
+    <div class="compact-meta" style="margin-bottom:8px;">
+      <select id="mSubj">${SUBJECT_LIST.map(s => `<option value="${s}" ${s===defSubj?"selected":""}>${s}</option>`).join("")}</select>
       <input type="date" id="mDate" value="${getLocalTodayStr()}" />
       <input type="text" id="mScore" placeholder="分數(選填)" />
     </div>
