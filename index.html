@@ -596,7 +596,7 @@ function resolveInitialGasUrl() {
 
 function saveGasUrlManual() {
   const val = (document.getElementById("gasUrlInput").value || "").trim();
-  if (!val.startsWith("https://")) return showToast("請貼上正確的 https://.../exec 網址");
+  if (!val.startsWith("https://")) return showToast("https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec");
   localStorage.setItem("study_gas_url", val);
   APP.gasUrl = val;
   document.getElementById("setupUrlBar").classList.add("hidden");
