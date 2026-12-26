@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>小學智能溫習筆記系統 (P5–P6)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 1260px; margin: 0 auto; padding: 14px; }
+    .hidden { display: none !important; }
+
+    /* Header & Folder Tabs */
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--card); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04); margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--primary); }
+    .top-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .folder-tabs { display: flex; gap: 6px; align-items: flex-end; padding-left: 8px; flex-wrap: wrap; }
+    .folder-tab {
+      padding: 9px 18px; border-radius: 12px 12px 0 0; border: 1px solid var(--border); border-bottom: none;
+      background: #e2e8f0; color: #475569; font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+    .folder-tab.active { background: var(--card); color: var(--primary); border-top: 3px solid var(--primary); }
+
+    .main-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 0 14px 14px 14px;
+      padding: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+    }
+
+    /* Subject Pills */
+    .subject-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+      margin-bottom: 14px; align-items: center; justify-content: space-between;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc;
+      font-size: 13px; font-weight: 700; cursor: pointer; color: #475569; transition: 0.15s;
+    }
+    .pill:hover { background: #e2e8f0; }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-teal { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-teal:hover { background: #0d9488; }
+    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    select, input[type="text"], input[type="date"], input[type="number"], textarea {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit;
+    }
+    textarea { width: 100%; resize: vertical; }
+
+    /* Cards & Hub */
+    .hub-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 860px) { .hub-grid { grid-template-columns: 1fr; } }
+    .hub-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .hub-title {
+      font-weight: 800; font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .focus-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid var(--warn);
+      padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px;
+    }
+    .audit-box {
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4); border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px;
+    }
+
+    /* Input Area */
+    .input-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .voice-guide {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 12px; border-radius: 8px;
+      font-size: 12.5px; margin-bottom: 10px;
+    }
+    .preview-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .preview-chip {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* View Tabs */
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .view-tab {
+      padding: 8px 15px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+      font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .view-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    /* Table & Record Cards */
+    .rec-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff;
+    }
+    .rec-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .b-subj { background: #dbeafe; color: #1e40af; }
+    .b-type { background: #f1f5f9; color: #334155; }
+    .b-score { background: #dcfce7; color: #166534; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-yellow { background: #fef3c7; color: #92400e; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-gray { background: #f1f5f9; color: #475569; }
+
+    .rec-cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+    @media (max-width: 820px) { .rec-cols { grid-template-columns: 1fr; } }
+    .mistake-box {
+      background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 12.5px;
+    }
+
+    /* Mind Map */
+    .mm-branch {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa;
+    }
+    .mm-branch-title { font-weight: 800; font-size: 15px; color: var(--primary); margin-bottom: 8px; }
+    .mm-skill {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px;
+    }
+    .mm-point {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; border-radius: 6px; margin-top: 5px; font-size: 12.5px; background: #f8fafc;
+    }
+    .mm-horizontal {
+      display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px;
+    }
+    .mm-hcol {
+      min-width: 270px; max-width: 300px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; flex-shrink: 0;
+    }
+
+    /* Quiz */
+    .quiz-q {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff;
+    }
+    .opt-label {
+      display: block; padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 5px; cursor: pointer; font-size: 13px;
+    }
+    .opt-label:hover { background: #f8fafc; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px;
+    }
+    .modal {
+      background: #fff; border-radius: 14px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+
+    /* Print Area */
+    #printArea { display: none; }
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; font-size: 13px; color: #000; padding: 10px; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+<div class="container">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <span>🎓 小學智能溫習筆記系統</span>
+      <span id="statusBadge" class="badge b-gray">載入中...</span>
+    </div>
+    <div class="top-controls">
+      <select id="identitySelect" onchange="onIdentityChange()">
+        <option value="parent">👑 家長模式</option>
+        <option value="Hailey">👤 我是 Hailey</option>
+        <option value="Hayden">👤 我是 Hayden</option>
+        <option value="view">👁️ 純瀏覽模式</option>
+      </select>
+      <select id="gradeSelect" onchange="renderAll()">
+        <option value="P5">P5 (小五)</option>
+        <option value="P6">P6 (小六)</option>
+      </select>
+      <button class="btn" onclick="unlockParent()">🔐 解鎖/密碼</button>
+      <button class="btn" onclick="loadData()">🔄 同步</button>
+      <button class="btn" onclick="exportCsv()">📥 匯出 CSV</button>
+    </div>
+  </div>
+
+  <!-- Student Folder Tabs -->
+  <div class="folder-tabs" id="studentTabs"></div>
+
+  <!-- Main Workspace -->
+  <div class="main-panel">
+    <!-- Subject Pills -->
+    <div class="subject-bar">
+      <div class="pill-group" id="subjectPills"></div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="text" id="searchInput" placeholder="搜尋課題 / 錯題 / 關鍵字..." oninput="renderCurrentView()" style="width:200px;" />
+      </div>
+    </div>
+
+    <!-- Top Hub: Top 3 Focus + AI Audit -->
+    <div class="hub-grid" id="hubSection">
+      <div class="hub-card">
+        <div class="hub-title">
+          <span>📌 本科 Top 3 必溫重點</span>
+          <button class="btn btn-sm" onclick="addManualFocus()">＋ 加重點</button>
+        </div>
+        <div id="pinnedFocusList"></div>
+      </div>
+      <div class="audit-box">
+        <div class="hub-title">
+          <span>🧠 AI 強大審視 ＆ 進度回饋</span>
+          <button class="btn btn-sm btn-primary" onclick="runAiAudit()" id="btnAudit">🔍 立即審視進度</button>
+        </div>
+        <div id="aiAuditBody" style="font-size:13px; color:#334155;"></div>
+      </div>
+    </div>
+
+    <!-- Multimodal Input Panel -->
+    <div class="input-box" id="inputSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <strong style="font-size:14px;">📥 記錄學習 / 上載功課工作紙 / 測驗卷</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" id="btnRecVoice" onclick="toggleVoiceRecord()">🎙️ 現場錄音</button>
+          <button class="btn btn-sm" onclick="startSpeechToText()">🗣️ 廣東話轉文字</button>
+          <button class="btn btn-sm" onclick="toggleManualForm()">✍️ 純手動建立</button>
+        </div>
+      </div>
+
+      <div class="voice-guide">
+        💡 <b>語音溫習小提示（講三句）</b>：1.「今日學咗咩內容…」 ➔ 2.「我已經掌握咗…」 ➔ 3.「我仲未掌握／唔係好熟…」｜
+        <b>影相上載</b>：可直接選多張功課、工作紙或測驗卷（自動壓縮並保留紅筆改錯細節）！
+      </div>
+
+      <div class="input-grid">
+        <div>
+          <label style="font-size:12px; color:var(--muted);">科目</label>
+          <select id="inSubject" style="width:100%;">
+            <option value="">自動判斷（建議揀選）</option>
+            <option value="中國語文">📖 中國語文</option>
+            <option value="英文">🔤 英文</option>
+            <option value="數學">🔢 數學</option>
+            <option value="人文">🌏 人文</option>
+            <option value="科學">🔬 科學</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--muted);">紀錄類型</label>
+          <select id="inEntryType" style="width:100%;">
+            <option value="">AI 自動判斷</option>
+            <option value="daily_voice">🎙️ 每日語音總結</option>
+            <option value="homework">📝 功課 / 工作紙</option>
+            <option value="test_paper">💯 測驗 / 考試卷</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--muted);">日期</label>
+          <input type="date" id="inDate" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--muted);">測驗分數（選填）</label>
+          <input type="text" id="inScore" placeholder="例：86/100" style="width:100%;" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px;">
+        <label class="btn btn-teal" style="cursor:pointer;">
+          📷 選取相片 / PDF / 錄音檔（可多選）
+          <input type="file" id="inFiles" multiple accept="image/*,application/pdf,audio/*,.m4a,.mp3,.wav" class="hidden" onchange="onFilesSelected(event)" />
+        </label>
+        <span id="fileQueueInfo" style="font-size:12.5px; color:var(--muted);"></span>
+      </div>
+      <div class="preview-strip" id="filePreviewStrip"></div>
+
+      <textarea id="inText" rows="2" placeholder="輸入補充文字，或貼上口述內容／題目文字..."></textarea>
+
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-primary" onclick="submitAnalysis()" id="btnSubmitAnalyze">✨ AI 分析並存檔</button>
+        <button class="btn" onclick="submitBatchAudios()" id="btnBatchAudio" title="若選了多個獨立語音檔，可逐個自動解析">📦 批次語音逐個分析</button>
+        <button class="btn btn-sm" onclick="clearInputs()">清空</button>
+        <span id="analyzeMsg" style="font-size:12.5px; color:var(--primary); font-weight:600;"></span>
+      </div>
+    </div>
+
+    <!-- View Tabs -->
+    <div class="view-tabs">
+      <button class="view-tab active" data-view="records" onclick="switchView('records')">📋 學習紀錄表</button>
+      <button class="view-tab" data-view="mindmap" onclick="switchView('mindmap')">🗺️ 溫習腦地圖</button>
+      <button class="view-tab" data-view="curriculum" onclick="switchView('curriculum')">📚 課程與學校範圍</button>
+      <button class="view-tab" data-view="quiz" onclick="switchView('quiz')">📝 針對性出 Quiz / 試卷</button>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <div id="viewContainer"></div>
+  </div>
+</div>
+
+<!-- Modal Container -->
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Print Area -->
+<div id="printArea"></div>
+
+<script>
+const SUBJECT_LIST = ["中國語文", "英文", "數學", "人文", "科學"];
+const TYPE_LABELS = {
+  daily_voice: "🎙️ 語音總結",
+  homework: "📝 功課/工作紙",
+  test_paper: "💯 測驗/試卷",
+  syllabus: "📚 教學範圍"
+};
+const MASTERY_META = {
+  red: { label: "🔴 未掌握/常犯錯", cls: "b-red", next: "yellow" },
+  yellow: { label: "🟡 溫習中", cls: "b-yellow", next: "green" },
+  green: { label: "🟢 已掌握", cls: "b-green", next: "red" }
+};
+
+let APP = {
+  gasUrl: (window.STUDY_CONFIG && window.STUDY_CONFIG.GAS_API_URL) || "",
+  secret: localStorage.getItem("study_secret") || "",
+  identity: localStorage.getItem("study_identity") || "parent",
+  students: ["Hailey", "Hayden"],
+  currentStudent: "Hailey",
+  currentSubject: "全部",
+  currentView: "records",
+  frameworks: {},
+  records: [],
+  studentHubs: {},
+  curriculum: [],
+  quizzes: [],
+  isShareMode: false,
+  shareParams: null,
+  // 暫存上載檔案
+  pendingImagesAndPdfs: [], // { fileName, mimeType, base64 }
+  pendingAudios: [],        // { fileName, mimeType, base64 }
+  mediaRecorder: null,
+  audioChunks: [],
+  // 腦地圖選項
+  mmPerspective: "tree", // tree | mistakes | horizontal
+  mmFilter: "all",       // all | red | hide_green
+  activeQuizId: null
+};
+
+// ==========================================
+// 初始化與 API 通訊
+// ==========================================
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("inDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("identitySelect").value = APP.identity;
+  const p = new URLSearchParams(window.location.search);
+  if (p.get("mode") === "share" || p.get("mode") === "coach") {
+    APP.isShareMode = true;
+    APP.shareParams = { student: p.get("student"), ids: p.get("ids"), sig: p.get("sig") };
+  }
+  loadData();
+});
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+async function apiGet(params) {
+  if (!APP.gasUrl || APP.gasUrl.includes("貼上")) throw new Error("請先於 config.js 設定 GAS_API_URL");
+  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+  const res = await fetch(APP.gasUrl + qs);
+  return await res.json();
+}
+
+async function apiPost(payload) {
+  if (!APP.gasUrl || APP.gasUrl.includes("貼上")) throw new Error("請先於 config.js 設定 GAS_API_URL");
+  const body = Object.assign({}, payload);
+  if (APP.secret && body.secret === undefined) body.secret = APP.secret;
+  const res = await fetch(APP.gasUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+async function ensureSecret() {
+  if (APP.identity === "view" || APP.isShareMode) { alert("目前為瀏覽/分享模式，請切換身分或輸入管理密碼。"); return false; }
+  if (APP.secret) return true;
+  return await unlockParent();
+}
+
+async function unlockParent() {
+  const pwd = prompt("請輸入家長管理密碼（預設 1115）：");
+  if (!pwd) return false;
+  const res = await apiPost({ action: "verifySecret", secret: pwd });
+  if (res.ok) {
+    APP.secret = pwd;
+    localStorage.setItem("study_secret", pwd);
+    alert("解鎖成功！");
+    return true;
+  }
+  alert("密碼不正確！");
+  return false;
+}
+
+async function loadData() {
+  const badge = document.getElementById("statusBadge");
+  badge.textContent = "同步中...";
+  try {
+    const params = APP.isShareMode
+      ? { mode: "share", student: APP.shareParams.student, ids: APP.shareParams.ids, sig: APP.shareParams.sig }
+      : null;
+    const data = await apiGet(params);
+    if (!data.ok) throw new Error(data.error || "載入失敗");
+    APP.students = data.students && data.students.length ? data.students : ["Hailey", "Hayden"];
+    if (!APP.students.includes(APP.currentStudent)) APP.currentStudent = APP.students[0];
+    APP.frameworks = data.frameworks || {};
+    APP.records = data.records || [];
+    APP.studentHubs = data.studentHubs || {};
+    APP.curriculum = data.curriculum || [];
+    APP.quizzes = data.quizzes || [];
+    badge.textContent = `已連線 (${APP.records.length} 筆)`;
+    badge.className = "badge b-green";
+    if (APP.isShareMode) {
+      document.getElementById("inputSection").classList.add("hidden");
+      document.getElementById("hubSection").classList.add("hidden");
+    }
+    renderAll();
+  } catch (err) {
+    badge.textContent = "連線錯誤";
+    badge.className = "badge b-red";
+    alert("載入資料失敗：" + err.message);
+  }
+}
+
+function onIdentityChange() {
+  APP.identity = document.getElementById("identitySelect").value;
+  localStorage.setItem("study_identity", APP.identity);
+  if (APP.identity === "Hailey" || APP.identity === "Hayden") {
+    APP.currentStudent = APP.identity;
+  }
+  document.getElementById("inputSection").classList.toggle("hidden", APP.identity === "view" || APP.isShareMode);
+  renderAll();
+}
+
+// ==========================================
+// 渲染頂部、科目、Hub
+// ==========================================
+function renderAll() {
+  renderStudentTabs();
+  renderSubjectPills();
+  renderHub();
+  renderCurrentView();
+}
+
+function renderStudentTabs() {
+  const el = document.getElementById("studentTabs");
+  el.innerHTML = APP.students.map(s =>
+    `<button class="folder-tab ${s === APP.currentStudent ? "active" : ""}" onclick="selectStudent('${esc(s)}')">👧 ${esc(s)}</button>`
+  ).join("") + (APP.isShareMode ? "" : `<button class="folder-tab" onclick="addNewStudent()">＋ 學生</button>`);
+}
+
+function selectStudent(s) {
+  APP.currentStudent = s;
+  APP.activeQuizId = null;
+  renderAll();
+}
+
+function addNewStudent() {
+  const name = prompt("輸入新學生名字：");
+  if (name && name.trim() && !APP.students.includes(name.trim())) {
+    APP.students.push(name.trim());
+    APP.currentStudent = name.trim();
+    renderAll();
+  }
+}
+
+function renderSubjectPills() {
+  const list = ["全部", ...SUBJECT_LIST];
+  const el = document.getElementById("subjectPills");
+  el.innerHTML = list.map(subj =>
+    `<button class="pill ${subj === APP.currentSubject ? "active" : ""}" onclick="selectSubject('${esc(subj)}')">${esc(subj)}</button>`
+  ).join("");
+}
+
+function selectSubject(subj) {
+  APP.currentSubject = subj;
+  if (subj !== "全部") document.getElementById("inSubject").value = subj;
+  renderAll();
+}
+
+function getSubHub(student, subject) {
+  const root = APP.studentHubs[student] || {};
+  const sub = (root.subjects && root.subjects[subject]) || {};
+  return {
+    pinned_focus: sub.pinned_focus || [],
+    mindmap_overrides: sub.mindmap_overrides || { mastery_map: {}, pinned_points: [] },
+    ai_audit: sub.ai_audit || null
+  };
+}
+
+function renderHub() {
+  const subj = APP.currentSubject === "全部" ? "數學" : APP.currentSubject;
+  const hub = getSubHub(APP.currentStudent, subj);
+
+  // Top 3
+  const pfEl = document.getElementById("pinnedFocusList");
+  if (APP.currentSubject === "全部") {
+    pfEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">👆 請點選上方單一科目（例如「數學」或「中文」）查看該科 Top 3 必溫重點與 AI 審視。</div>`;
+  } else if (!hub.pinned_focus.length) {
+    pfEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">尚未釘選重點，可按右方「🔍 立即審視進度」或從腦地圖加入！</div>`;
+  } else {
+    pfEl.innerHTML = hub.pinned_focus.map((item, idx) => `
+      <div class="focus-item">
+        <span><b>#${idx + 1}</b> ${esc(item)}</span>
+        <button class="btn btn-sm" onclick="removeFocus(${idx})">✕</button>
+      </div>
+    `).join("");
+  }
+
+  // AI Audit
+  const auditEl = document.getElementById("aiAuditBody");
+  if (APP.currentSubject === "全部") {
+    auditEl.innerHTML = `<div style="color:var(--muted);">請選擇單一科目以查看該科 EDB 範圍覆蓋率及 AI 進度回饋。</div>`;
+  } else if (!hub.ai_audit) {
+    auditEl.innerHTML = `尚未執行「${esc(subj)}」進度審視。按右上角「🔍 立即審視進度」，AI 會自動比對學校範圍、測驗成績與未掌握清單！`;
+  } else {
+    const a = hub.ai_audit;
+    const blindHtml = (a.blind_spots || []).length
+      ? `<div style="margin-top:6px;"><b>⚪ 範圍內未見溫習盲點：</b>${a.blind_spots.map(b => `<span class="badge b-gray">${esc(b)}</span>`).join(" ")}</div>`
+      : "";
+    const weakHtml = (a.top_weaknesses || []).map(w =>
+      `<div style="margin-top:4px;">• <b>${esc(w.topic)}</b>：${esc(w.suggested_action)}</div>`
+    ).join("");
+    const cuesBtn = (a.suggested_top3_cues || []).length
+      ? `<button class="btn btn-sm btn-warn" style="margin-top:6px;" onclick="applySuggestedTop3()">📌 一鍵釘選 AI 建議 Top 3</button>`
+      : "";
+    auditEl.innerHTML = `
+      <div><b>覆蓋率估計：${a.coverage_percent || 0}%</b> <span style="font-size:11px;color:var(--muted);">(${esc(a.generated_at || "")})</span></div>
+      <div style="margin-top:4px; color:#0f766e;">💬 ${esc(a.encouragement || "")}</div>
+      ${blindHtml}
+      ${weakHtml}
+      ${cuesBtn}
+    `;
+  }
+}
+
+async function addManualFocus() {
+  if (APP.currentSubject === "全部") return alert("請先選擇一個具體科目！");
+  if (!(await ensureSecret())) return;
+  const txt = prompt(`輸入「${APP.currentSubject}」必溫重點（建議最多 3 項）：`);
+  if (!txt || !txt.trim()) return;
+  const hub = getSubHub(APP.currentStudent, APP.currentSubject);
+  const next = [...hub.pinned_focus, txt.trim()].slice(0, 3);
+  await savePinnedFocus(APP.currentSubject, next);
+}
+
+async function removeFocus(idx) {
+  if (APP.currentSubject === "全部" || !(await ensureSecret())) return;
+  const hub = getSubHub(APP.currentStudent, APP.currentSubject);
+  const next = hub.pinned_focus.filter((_, i) => i !== idx);
+  await savePinnedFocus(APP.currentSubject, next);
+}
+
+async function applySuggestedTop3() {
+  if (APP.currentSubject === "全部" || !(await ensureSecret())) return;
+  const hub = getSubHub(APP.currentStudent, APP.currentSubject);
+  const cues = (hub.ai_audit && hub.ai_audit.suggested_top3_cues) || [];
+  if (cues.length) await savePinnedFocus(APP.currentSubject, cues.slice(0, 3));
+}
+
+async function savePinnedFocus(subject, arr) {
+  const res = await apiPost({ action: "savePinnedFocus", student: APP.currentStudent, subject: subject, pinned_focus: arr });
+  if (res.ok) { APP.studentHubs = res.studentHubs; renderHub(); }
+  else alert(res.error || "儲存失敗");
+}
+
+async function runAiAudit() {
+  if (APP.currentSubject === "全部") return alert("請先點選單一科目（例如數學或中文）再進行 AI 審視！");
+  if (!(await ensureSecret())) return;
+  const btn = document.getElementById("btnAudit");
+  btn.disabled = true; btn.textContent = "⏳ 審視中...";
+  try {
+    const res = await apiPost({
+      action: "runAiAudit",
+      student: APP.currentStudent,
+      subject: APP.currentSubject,
+      grade: document.getElementById("gradeSelect").value
+    });
+    if (!res.ok) throw new Error(res.error);
+    APP.studentHubs = res.studentHubs;
+    renderHub();
+  } catch (e) {
+    alert("審視失敗：" + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "🔍 立即審視進度";
+  }
+}
+
+// ==========================================
+// 多模態輸入（圖片 Canvas 壓縮 + PDF + 錄音）
+// ==========================================
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1600;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        resolve({ fileName: file.name.replace(/\.[^.]+$/, ".jpg"), mimeType: "image/jpeg", base64: dataUrl });
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve({ fileName: file.name, mimeType: file.type || "application/octet-stream", base64: r.result });
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+async function onFilesSelected(ev) {
+  const files = Array.from(ev.target.files || []);
+  for (const f of files) {
+    if (f.type.startsWith("image/")) {
+      const compressed = await compressImageFile(f);
+      APP.pendingImagesAndPdfs.push(compressed);
+    } else if (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) {
+      if (f.size > 6 * 1024 * 1024) { alert(`PDF「${f.name}」超過 6MB，建議分頁影相上載以免逾時。`); continue; }
+      APP.pendingImagesAndPdfs.push(await readFileAsBase64(f));
+    } else if (f.type.startsWith("audio/") || /\.(m4a|mp3|wav|aac|webm)$/i.test(f.name)) {
+      APP.pendingAudios.push(await readFileAsBase64(f));
+    }
+  }
+  renderFilePreviews();
+}
+
+function renderFilePreviews() {
+  const strip = document.getElementById("filePreviewStrip");
+  const info = document.getElementById("fileQueueInfo");
+  const chips = [];
+  APP.pendingImagesAndPdfs.forEach((f, i) => {
+    chips.push(`<div class="preview-chip">🖼️ ${esc(f.fileName)} <button class="btn btn-sm" onclick="APP.pendingImagesAndPdfs.splice(${i},1);renderFilePreviews()">✕</button></div>`);
+  });
+  APP.pendingAudios.forEach((f, i) => {
+    chips.push(`<div class="preview-chip">🎙️ ${esc(f.fileName)} <button class="btn btn-sm" onclick="APP.pendingAudios.splice(${i},1);renderFilePreviews()">✕</button></div>`);
+  });
+  strip.innerHTML = chips.join("");
+  info.textContent = chips.length ? `已準備 ${APP.pendingImagesAndPdfs.length} 份圖片/PDF ＋ ${APP.pendingAudios.length} 個錄音` : "";
+}
+
+function clearInputs() {
+  APP.pendingImagesAndPdfs = [];
+  APP.pendingAudios = [];
+  document.getElementById("inFiles").value = "";
+  document.getElementById("inText").value = "";
+  document.getElementById("inScore").value = "";
+  document.getElementById("analyzeMsg").textContent = "";
+  renderFilePreviews();
+}
+
+async function submitAnalysis() {
+  if (!(await ensureSecret())) return;
+  const text = document.getElementById("inText").value.trim();
+  if (!APP.pendingImagesAndPdfs.length && !APP.pendingAudios.length && !text) {
+    return alert("請上載相片/PDF、錄音，或輸入文字內容！");
+  }
+  const btn = document.getElementById("btnSubmitAnalyze");
+  const msg = document.getElementById("analyzeMsg");
+  btn.disabled = true; msg.textContent = "⏳ AI 正在分析（可能需 10–25 秒）...";
+
+  try {
+    const payload = {
+      action: "analyze",
+      student: APP.currentStudent,
+      grade: document.getElementById("gradeSelect").value,
+      subject: document.getElementById("inSubject").value || (APP.currentSubject !== "全部" ? APP.currentSubject : ""),
+      entryType: document.getElementById("inEntryType").value,
+      date: document.getElementById("inDate").value,
+      score: document.getElementById("inScore").value.trim(),
+      manualText: text,
+      files: APP.pendingImagesAndPdfs
+    };
+    if (APP.pendingAudios.length) {
+      payload.audioBase64 = APP.pendingAudios[0].base64;
+      payload.mimeType = APP.pendingAudios[0].mimeType;
+      payload.fileName = APP.pendingAudios[0].fileName;
+    }
+    const res = await apiPost(payload);
+    if (!res.ok) throw new Error(res.error);
+    APP.records = res.records || APP.records;
+    APP.studentHubs = res.studentHubs || APP.studentHubs;
+    clearInputs();
+    msg.textContent = "✅ 已分析並存檔！";
+    renderAll();
+  } catch (e) {
+    alert("分析失敗：" + e.message);
+    msg.textContent = "";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function submitBatchAudios() {
+  if (!(await ensureSecret())) return;
+  if (!APP.pendingAudios.length) return alert("請先選取至少一個錄音檔！");
+  const msg = document.getElementById("analyzeMsg");
+  const total = APP.pendingAudios.length;
+  for (let i = 0; i < total; i++) {
+    const a = APP.pendingAudios[i];
+    msg.textContent = `⏳ 批次處理 (${i + 1}/${total})：${a.fileName}...`;
+    const res = await apiPost({
+      action: "analyze",
+      student: APP.currentStudent,
+      grade: document.getElementById("gradeSelect").value,
+      subject: document.getElementById("inSubject").value || (APP.currentSubject !== "全部" ? APP.currentSubject : ""),
+      entryType: "daily_voice",
+      date: document.getElementById("inDate").value,
+      audioBase64: a.base64,
+      mimeType: a.mimeType,
+      fileName: a.fileName
+    });
+    if (res.ok) {
+      APP.records = res.records;
+      APP.studentHubs = res.studentHubs;
+    }
+  }
+  clearInputs();
+  msg.textContent = `✅ 批次完成 ${total} 筆錄音分析！`;
+  renderAll();
+}
+
+async function toggleVoiceRecord() {
+  const btn = document.getElementById("btnRecVoice");
+  if (APP.mediaRecorder && APP.mediaRecorder.state === "recording") {
+    APP.mediaRecorder.stop();
+    btn.textContent = "🎙️ 現場錄音";
+    btn.classList.remove("btn-danger");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    APP.audioChunks = [];
+    const mr = new MediaRecorder(stream);
+    mr.ondataavailable = e => { if (e.data.size > 0) APP.audioChunks.push(e.data); };
+    mr.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(APP.audioChunks, { type: mr.mimeType || "audio/webm" });
+      const file = new File([blob], `現場錄音_${Date.now()}.webm`, { type: blob.type });
+      APP.pendingAudios.push(await readFileAsBase64(file));
+      renderFilePreviews();
+    };
+    mr.start();
+    APP.mediaRecorder = mr;
+    btn.textContent = "⏹️ 停止錄音";
+    btn.classList.add("btn-danger");
+  } catch (e) {
+    alert("無法存取咪高峰：" + e.message);
+  }
+}
+
+function startSpeechToText() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("此瀏覽器不支援即時語音轉文字，請用「現場錄音」或 Chrome。");
+  const rec = new SR();
+  rec.lang = "zh-HK";
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    const box = document.getElementById("inText");
+    box.value = (box.value ? box.value + "\n" : "") + txt;
+  };
+  rec.start();
+}
+
+// ==========================================
+// View Switching & Filtering
+// ==========================================
+function switchView(v) {
+  APP.currentView = v;
+  document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  renderCurrentView();
+}
+
+function getFilteredRecords() {
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  return APP.records.filter(r => {
+    if (r.student !== APP.currentStudent) return false;
+    if (APP.currentSubject !== "全部" && r.subject !== APP.currentSubject) return false;
+    if (kw) {
+      const hay = JSON.stringify(r).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function renderCurrentView() {
+  if (APP.currentView === "records") renderRecordsView();
+  else if (APP.currentView === "mindmap") renderMindMapView();
+  else if (APP.currentView === "curriculum") renderCurriculumView();
+  else if (APP.currentView === "quiz") renderQuizView();
+}
+
+// ==========================================
+// View 1: 學習紀錄表
+// ==========================================
+function renderRecordsView() {
+  const el = document.getElementById("viewContainer");
+  const recs = getFilteredRecords();
+  if (!recs.length) {
+    el.innerHTML = `<div class="rec-card" style="text-align:center;color:var(--muted);">暫時沒有相關溫習紀錄，試試上方錄音或影功課上載！</div>`;
+    return;
+  }
+  el.innerHTML = recs.map(r => {
+    const filesHtml = (r.attachment_urls || []).map((u, idx) =>
+      `<a class="btn btn-sm" href="${esc(u)}" target="_blank">🖼️ 原卷${r.attachment_urls.length > 1 ? idx + 1 : ""}</a>`
+    ).join(" ");
+    const mistakesHtml = (r.mistake_diagnostics || []).map(m => `
+      <div class="mistake-box">
+        <b>🚨 ${esc(m.topic)}</b>：${esc(m.mistake_reason)}<br/>
+        <span style="color:#0f766e;">🛡️ 防錯口訣：${esc(m.prevention_tip)}</span>
+      </div>
+    `).join("");
+    const cmtsHtml = (r.teacher_comments || []).map(c =>
+      `<div style="font-size:12px;background:#f1f5f9;padding:5px 8px;border-radius:6px;margin-top:4px;"><b>${esc(c.author)} (${esc(c.date)})：</b>${esc(c.text)}</div>`
+    ).join("");
+
+    return `
+      <div class="rec-card">
+        <div class="rec-head">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <b>📅 ${esc(r.date)}</b>
+            <span class="badge b-subj">${esc(r.subject)} (${esc(r.grade || "P5")})</span>
+            <span class="badge b-type">${esc(TYPE_LABELS[r.entry_type] || r.entry_type)}</span>
+            ${r.score ? `<span class="badge b-score">💯 ${esc(r.score)}</span>` : ""}
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${filesHtml}
+            <button class="btn btn-sm" onclick="toggleStar('${esc(r.id)}')">${r.is_starred ? "🌟 已精選" : "☆ 精選"}</button>
+            <button class="btn btn-sm" onclick="addTeacherComment('${esc(r.id)}')">💬 評語</button>
+            ${APP.isShareMode ? "" : `<button class="btn btn-sm" onclick="shareRecord('${esc(r.id)}')">🔗 分享</button>`}
+            ${APP.isShareMode ? "" : `<button class="btn btn-sm btn-danger" onclick="deleteRecord('${esc(r.id)}')">🗑️</button>`}
+          </div>
+        </div>
+        <div class="rec-cols">
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">📌 ${esc(r.summary)}</div>
+            ${r.why_to_learn ? `<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">💡 點解要學：${esc(r.why_to_learn)}</div>` : ""}
+            ${(r.learned_topics || []).length ? `<div style="font-size:12.5px;"><b>今日學咗：</b>${r.learned_topics.map(esc).join("、")}</div>` : ""}
+            ${(r.mastered_items || []).length ? `<div style="font-size:12.5px;color:var(--success);"><b>🟢 已掌握：</b>${r.mastered_items.map(esc).join("、")}</div>` : ""}
+            ${(r.unmastered_items || []).length ? `<div style="font-size:12.5px;color:var(--danger);"><b>🔴 未掌握：</b>${r.unmastered_items.map(esc).join("、")}</div>` : ""}
+            ${(r.key_takeaways || []).length ? `<ul style="margin:6px 0;padding-left:18px;font-size:12.5px;">${r.key_takeaways.map(k => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}
+          </div>
+          <div>
+            ${mistakesHtml || `<div style="font-size:12.5px;color:var(--muted);">（此紀錄無錯題診斷）</div>`}
+            ${r.next_focus ? `<div style="margin-top:8px;font-size:12.5px;background:#eff6ff;padding:6px 9px;border-radius:6px;"><b>🎯 下次重點：</b>${esc(r.next_focus)}</div>` : ""}
+            ${cmtsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function toggleStar(id) {
+  if (!(await ensureSecret())) return;
+  const res = await apiPost({ action: "toggleStar", id: id });
+  if (res.ok) { APP.records = res.records; renderCurrentView(); }
+}
+
+async function addTeacherComment(id) {
+  const txt = prompt("輸入老師／家長評語：");
+  if (!txt || !txt.trim()) return;
+  const payload = { action: "teacherComment", id: id, comment: txt.trim(), author: APP.identity === "parent" ? "家長" : "老師" };
+  if (APP.isShareMode) {
+    Object.assign(payload, APP.shareParams);
+  } else if (!(await ensureSecret())) return;
+  const res = await apiPost(payload);
+  if (res.ok) { APP.records = res.records; renderCurrentView(); }
+}
+
+async function deleteRecord(id) {
+  const pwd = prompt("請輸入刪除密碼：");
+  if (!pwd) return;
+  const res = await apiPost({ action: "delete", id: id, secret: pwd });
+  if (res.ok) { APP.records = res.records; renderAll(); }
+  else alert(res.error || "刪除失敗");
+}
+
+async function shareRecord(id) {
+  if (!(await ensureSecret())) return;
+  const res = await apiPost({ action: "createShareLink", student: APP.currentStudent, ids: [id] });
+  if (res.ok) {
+    const base = window.location.origin + window.location.pathname;
+    const url = `${base}?mode=share&student=${encodeURIComponent(res.student)}&ids=${encodeURIComponent(res.ids)}&sig=${encodeURIComponent(res.sig)}`;
+    prompt("複製以下唯讀+老師評語分享連結：", url);
+  }
+}
+
+// ==========================================
+// View 2: 溫習腦地圖 (紅黃綠狀態 + 橫向/樹狀)
+// ==========================================
+function renderMindMapView() {
+  const el = document.getElementById("viewContainer");
+  const subj = APP.currentSubject === "全部" ? "數學" : APP.currentSubject;
+  const fw = APP.frameworks[subj] || { strands: [] };
+  const hub = getSubHub(APP.currentStudent, subj);
+  const mMap = (hub.mindmap_overrides && hub.mindmap_overrides.mastery_map) || {};
+
+  // 聚合所有該生該科知識點
+  const recs = APP.records.filter(r => r.student === APP.currentStudent && r.subject === subj);
+  const tree = {};
+  fw.strands.forEach(st => { tree[st] = {}; });
+
+  const mistakesList = [];
+  recs.forEach(r => {
+    (r.mistake_diagnostics || []).forEach(m => mistakesList.push({ date: r.date, ...m }));
+    (r.skills_detected || []).forEach(sk => {
+      if (!tree[sk.category]) tree[sk.category] = {};
+      if (!tree[sk.category][sk.skill_name]) tree[sk.category][sk.skill_name] = [];
+      (sk.knowledge_points || []).forEach(pt => {
+        const key = `${sk.skill_name}|${pt.point_type}|${pt.detail}`;
+        const existing = tree[sk.category][sk.skill_name].find(x => x.key === key);
+        if (existing) {
+          existing.count++;
+        } else {
+          const status = mMap[key] || pt.initial_mastery || "yellow";
+          tree[sk.category][sk.skill_name].push({
+            key: key, skill: sk.skill_name, point_type: pt.point_type,
+            detail: pt.detail, status: status, count: 1
+          });
+        }
+      });
+    });
+  });
+
+  const toolbar = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;background:#f8fafc;padding:10px;border-radius:10px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-sm ${APP.mmPerspective==="tree"?"btn-primary":""}" onclick="APP.mmPerspective='tree';renderMindMapView()">🌳 課程樹 (${esc(subj)})</button>
+        <button class="btn btn-sm ${APP.mmPerspective==="horizontal"?"btn-primary":""}" onclick="APP.mmPerspective='horizontal';renderMindMapView()">🗺️ 橫向腦圖全覽</button>
+        <button class="btn btn-sm ${APP.mmPerspective==="mistakes"?"btn-primary":""}" onclick="APP.mmPerspective='mistakes';renderMindMapView()">🚨 錯題診斷追蹤</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <select onchange="APP.mmFilter=this.value;renderMindMapView()" style="padding:4px 8px;font-size:12px;">
+          <option value="all" ${APP.mmFilter==="all"?"selected":""}>顯示全部狀態</option>
+          <option value="red" ${APP.mmFilter==="red"?"selected":""}>🔴 只看未掌握 / 常犯錯</option>
+          <option value="hide_green" ${APP.mmFilter==="hide_green"?"selected":""}>隱藏已掌握 (🟢)</option>
+        </select>
+        <button class="btn btn-sm" onclick="mergeSkillModal('${esc(subj)}')">🔗 合併重複單元</button>
+        <button class="btn btn-sm btn-warn" onclick="backfillMindMap('${esc(subj)}')">✨ 補全舊筆記</button>
+      </div>
+    </div>
+  `;
+
+  if (APP.currentSubject === "全部") {
+    el.innerHTML = toolbar + `<div class="rec-card">目前預設顯示 <b>數學</b> 腦地圖；點選上方科目膠囊可切換 中文（聽說讀寫）/ 英文 / 人文 / 科學。</div>` + renderTreeHtml(tree, subj);
+    return;
+  }
+
+  if (APP.mmPerspective === "mistakes") {
+    el.innerHTML = toolbar + (mistakesList.length
+      ? mistakesList.map(m => `
+        <div class="mistake-box" style="margin-bottom:8px;">
+          <b>[${esc(m.date)}] 🚨 ${esc(m.topic)}</b><br/>
+          原因：${esc(m.mistake_reason)}<br/>
+          <span style="color:#0f766e;">防錯口訣：${esc(m.prevention_tip)}</span>
+        </div>`).join("")
+      : `<div class="rec-card">此科暫未有錯題診斷紀錄。</div>`);
+    return;
+  }
+
+  if (APP.mmPerspective === "horizontal") {
+    const cols = Object.keys(tree).map(strand => {
+      const skillsHtml = Object.keys(tree[strand]).map(sk => {
+        const pts = filterPoints(tree[strand][sk]);
+        if (!pts.length) return "";
+        return `<div class="mm-skill"><b>${esc(sk)}</b>${pts.map(pt => renderPointRow(pt, subj)).join("")}</div>`;
+      }).join("");
+      return `<div class="mm-hcol"><div class="mm-branch-title">${esc(strand)}</div>${skillsHtml || "<div style='font-size:12px;color:var(--muted);'>暫無筆記</div>"}</div>`;
+    }).join("");
+    el.innerHTML = toolbar + `<div class="mm-horizontal">${cols}</div>`;
+    return;
+  }
+
+  el.innerHTML = toolbar + renderTreeHtml(tree, subj);
+}
+
+function filterPoints(pts) {
+  return pts.filter(p => {
+    if (APP.mmFilter === "red") return p.status === "red";
+    if (APP.mmFilter === "hide_green") return p.status !== "green";
+    return true;
+  });
+}
+
+function renderPointRow(pt, subj) {
+  const meta = MASTERY_META[pt.status] || MASTERY_META.yellow;
+  return `
+    <div class="mm-point">
+      <span><span class="badge b-type">${esc(pt.point_type)}</span> ${esc(pt.detail)} ${pt.count > 1 ? `<span class="badge b-red">🔥 ×${pt.count}</span>` : ""}</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-sm ${meta.cls}" onclick="cycleMastery('${esc(subj)}','${esc(pt.key)}','${esc(meta.next)}')">${meta.label}</button>
+        <button class="btn btn-sm" onclick="pinPointToTop3('${esc(subj)}','${esc(pt.skill + "：" + pt.detail)}')">📌</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderTreeHtml(tree, subj) {
+  return Object.keys(tree).map(strand => {
+    const skills = Object.keys(tree[strand]);
+    const inner = skills.map(sk => {
+      const pts = filterPoints(tree[strand][sk]);
+      if (!pts.length) return "";
+      return `<div class="mm-skill"><b>${esc(sk)}</b>${pts.map(pt => renderPointRow(pt, subj)).join("")}</div>`;
+    }).join("");
+    return `<div class="mm-branch"><div class="mm-branch-title">${esc(strand)}</div>${inner || `<div style="font-size:12.5px;color:var(--muted);">（此主幹暫無相關紀錄）</div>`}</div>`;
+  }).join("");
+}
+
+async function cycleMastery(subj, key, nextStatus) {
+  if (!(await ensureSecret())) return;
+  const hub = getSubHub(APP.currentStudent, subj);
+  const overrides = Object.assign({ mastery_map: {}, pinned_points: [] }, hub.mindmap_overrides);
+  overrides.mastery_map[key] = nextStatus;
+  const res = await apiPost({ action: "saveMindMapOverrides", student: APP.currentStudent, subject: subj, overrides: overrides });
+  if (res.ok) { APP.studentHubs = res.studentHubs; renderMindMapView(); }
+}
+
+async function pinPointToTop3(subj, txt) {
+  if (!(await ensureSecret())) return;
+  const hub = getSubHub(APP.currentStudent, subj);
+  const next = [...hub.pinned_focus, txt].slice(0, 3);
+  await savePinnedFocus(subj, next);
+  alert("已釘選到「" + subj + "」Top 3 必溫重點！");
+}
+
+async function mergeSkillModal(subj) {
+  if (!(await ensureSecret())) return;
+  const from = prompt("輸入想合併的舊單元名稱（多個可用逗號分隔）：");
+  const to = from && prompt("輸入合併後的統一名稱：");
+  if (!from || !to) return;
+  const res = await apiPost({
+    action: "saveMindMapOverrides",
+    student: APP.currentStudent, subject: subj,
+    mergeConcept: { fromNames: from.split(/[,，]/).map(s => s.trim()).filter(Boolean), toName: to.trim() }
+  });
+  if (res.ok) { APP.records = res.records; renderMindMapView(); }
+}
+
+async function backfillMindMap(subj) {
+  if (!(await ensureSecret())) return;
+  const res = await apiPost({ action: "backfillMindMap", student: APP.currentStudent, subject: subj, limit: 5 });
+  if (res.ok) {
+    APP.records = res.records;
+    alert(`已補全 ${res.processedCount} 筆筆記，尚餘 ${res.remainingCount} 筆。`);
+    renderMindMapView();
+  }
+}
+
+// ==========================================
+// View 3: 課程與學校範圍 (EDB 主動查詢 + 校本匯入)
+// ==========================================
+function renderCurriculumView() {
+  const el = document.getElementById("viewContainer");
+  const subj = APP.currentSubject === "全部" ? "數學" : APP.currentSubject;
+  const grade = document.getElementById("gradeSelect").value;
+  const items = APP.curriculum.filter(c => c.student === APP.currentStudent && (APP.currentSubject === "全部" || c.subject === subj));
+  const fw = APP.frameworks[subj] || { baselineTopics: {} };
+
+  const baselineHtml = Object.keys(fw.baselineTopics || {}).map(st => `
+    <div style="margin-bottom:6px;font-size:12.5px;">
+      <b>${esc(st)}：</b>${fw.baselineTopics[st].map(t => `<span class="badge b-type">${esc(t)}</span>`).join(" ")}
+    </div>
+  `).join("");
+
+  const listHtml = items.length
+    ? items.map(c => `
+        <div class="mm-point">
+          <span>
+            <span class="badge ${c.source==="School"?"b-yellow":"b-subj"}">${esc(c.source==="School"?"🏫 學校範圍":"🌐 EDB 框架")}</span>
+            <b>[${esc(c.subject)}・${esc(c.strand)}]</b> ${esc(c.topic)}
+            ${c.notes ? `<span style="color:var(--muted);">(${esc(c.notes)})</span>` : ""}
+          </span>
+          <span class="badge ${c.in_school_scope?"b-green":"b-gray"}">${c.in_school_scope ? "🎯 今期必考" : "參考"}</span>
+        </div>
+      `).join("")
+    : `<div style="font-size:13px;color:var(--muted);">尚未匯入學校範圍或同步 EDB 細項。</div>`;
+
+  el.innerHTML = `
+    <div class="hub-grid">
+      <div class="rec-card">
+        <div class="hub-title"><span>🏫 匯入學校教學／考試範圍（${esc(subj)}・${esc(grade)}）</span></div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">把學校派的「考試範圍紙」或「課本目錄」影相／貼文字匯入，AI 會自動標記為今期必考節點。</div>
+        <input type="text" id="curTerm" value="下學期 / 測驗範圍" style="width:100%;margin-bottom:6px;" />
+        <label class="btn btn-teal btn-sm" style="margin-bottom:6px;cursor:pointer;">
+          📷 選擇範圍紙相片 / PDF
+          <input type="file" id="curFiles" multiple accept="image/*,application/pdf" class="hidden" onchange="document.getElementById('curFileCount').textContent=this.files.length+' 份檔案'" />
+        </label>
+        <span id="curFileCount" style="font-size:12px;margin-left:6px;"></span>
+        <textarea id="curText" rows="3" placeholder="或直接貼上學校範圍文字..."></textarea>
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="importSyllabus('${esc(subj)}')">📤 解析並儲存學校範圍</button>
+      </div>
+      <div class="rec-card">
+        <div class="hub-title">
+          <span>🌐 香港教育局 (EDB) 官方底層框架（${esc(subj)}）</span>
+          <button class="btn btn-sm btn-primary" onclick="syncEdb('${esc(subj)}')">🔄 主動搜尋同步 EDB 細項</button>
+        </div>
+        ${baselineHtml}
+      </div>
+    </div>
+    <div class="rec-card">
+      <div class="hub-title"><span>📋 已存儲課程範圍清單 (${items.length})</span></div>
+      ${listHtml}
+    </div>
+  `;
+}
+
+async function importSyllabus(subj) {
+  if (!(await ensureSecret())) return;
+  const rawFiles = Array.from(document.getElementById("curFiles").files || []);
+  const text = document.getElementById("curText").value.trim();
+  if (!rawFiles.length && !text) return alert("請選取範圍紙相片或輸入文字！");
+  const files = [];
+  for (const f of rawFiles) {
+    files.push(f.type.startsWith("image/") ? await compressImageFile(f) : await readFileAsBase64(f));
+  }
+  const res = await apiPost({
+    action: "importSchoolSyllabus",
+    student: APP.currentStudent, subject: subj,
+    grade: document.getElementById("gradeSelect").value,
+    term: document.getElementById("curTerm").value,
+    files: files, text: text
+  });
+  if (res.ok) {
+    APP.curriculum = res.curriculum;
+    alert(`已匯入 ${res.addedCount} 個學校範圍單元！`);
+    renderCurriculumView();
+  } else alert(res.error);
+}
+
+async function syncEdb(subj) {
+  if (!(await ensureSecret())) return;
+  const res = await apiPost({
+    action: "syncEdbTopics",
+    student: APP.currentStudent, subject: subj,
+    grade: document.getElementById("gradeSelect").value
+  });
+  if (res.ok) {
+    APP.curriculum = res.curriculum;
+    alert(`已從香港教育局最新指引同步 ${res.addedCount} 個細項課題！`);
+    renderCurriculumView();
+  } else alert(res.error);
+}
+
+// ==========================================
+// View 4: 針對性出 Quiz / 試卷 + 閉環批改 + A4 列印
+// ==========================================
+function renderQuizView() {
+  const el = document.getElementById("viewContainer");
+  const subj = APP.currentSubject === "全部" ? "數學" : APP.currentSubject;
+  const myQuizzes = APP.quizzes.filter(q => q.student === APP.currentStudent && (APP.currentSubject === "全部" || q.subject === subj));
+  const activeQ = myQuizzes.find(q => q.id === APP.activeQuizId) || myQuizzes[0] || null;
+  if (activeQ) APP.activeQuizId = activeQ.id;
+
+  const genBar = `
+    <div class="rec-card" style="background:#f8fafc;">
+      <div class="hub-title"><span>📝 針對性 Quiz / 試卷生成器（${esc(subj)}）</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <select id="qzFocus">
+          <option value="weaknesses">🎯 專攻已知常犯錯 ＆ 未掌握項目 (🔴)</option>
+          <option value="school_scope">📚 學校範圍綜合模擬練習</option>
+        </select>
+        <select id="qzCount">
+          <option value="5">5 題（快速溫習）</option>
+          <option value="8" selected>8 題（標準練習）</option>
+          <option value="12">12 題（模擬測驗）</option>
+        </select>
+        <button class="btn btn-primary" id="btnGenQuiz" onclick="generateQuiz('${esc(subj)}')">⚡ 立即出卷</button>
+      </div>
+    </div>
+  `;
+
+  const historyPills = myQuizzes.map(q =>
+    `<button class="btn btn-sm ${activeQ && q.id===activeQ.id ? "btn-primary" : ""}" onclick="APP.activeQuizId='${esc(q.id)}';renderQuizView()">${esc(q.date)}・${esc(q.subject)} ${q.score ? `(${esc(q.score)})` : ""}</button>`
+  ).join(" ");
+
+  let bodyHtml = `<div class="rec-card" style="color:var(--muted);">尚未有「${esc(subj)}」溫習卷，按上方「⚡ 立即出卷」即時根據錯題生成！</div>`;
+
+  if (activeQ && activeQ.quiz && Array.isArray(activeQ.quiz.questions)) {
+    const sub = activeQ.submission;
+    const qsHtml = activeQ.quiz.questions.map(q => {
+      const prevAns = sub && sub.answers ? (sub.answers[q.q_num] || "") : "";
+      const gradedItem = sub && sub.graded && Array.isArray(sub.graded.results)
+        ? sub.graded.results.find(r => Number(r.q_num) === Number(q.q_num))
+        : null;
+
+      let inputHtml = "";
+      if (q.type === "mc" && Array.isArray(q.options) && q.options.length) {
+        inputHtml = q.options.map(opt => {
+          const val = opt.split(".")[0].trim();
+          const checked = prevAns === opt || prevAns === val ? "checked" : "";
+          return `<label class="opt-label"><input type="radio" name="q_${q.q_num}" value="${esc(opt)}" ${checked} ${sub?"disabled":""}/> ${esc(opt)}</label>`;
+        }).join("");
+      } else {
+        inputHtml = `<input type="text" id="q_inp_${q.q_num}" value="${esc(prevAns)}" ${sub?"disabled":""} placeholder="輸入你的答案..." style="width:100%;margin-top:6px;" />`;
+      }
+
+      const gradeBadge = gradedItem
+        ? `<div style="margin-top:8px;padding:8px;border-radius:6px;background:${gradedItem.is_correct?"#dcfce7":"#fee2e2"};font-size:12.5px;">
+             <b>${gradedItem.is_correct ? "✅ 答對！" : "❌ 答錯"}</b> ${esc(gradedItem.feedback)}<br/>
+             <b>標準答案：</b>${esc(q.answer)}｜<b>詳解：</b>${esc(q.explanation)}
+           </div>`
+        : "";
+
+      return `
+        <div class="quiz-q">
+          <div><b>第 ${q.q_num} 題</b> <span class="badge b-type">${esc(q.topic)}</span> ${q.target_point_key ? `<span class="badge b-red">🎯 針對弱點</span>` : ""}</div>
+          <div style="margin-top:6px;white-space:pre-wrap;">${esc(q.question)}</div>
+          ${inputHtml}
+          ${gradeBadge}
+        </div>
+      `;
+    }).join("");
+
+    const submitArea = sub
+      ? `<div class="audit-box" style="margin-bottom:10px;">
+           <b>📊 批改結果：${esc(sub.graded.score_text)}</b><br/>
+           ${esc(sub.graded.overall_feedback)}
+           ${(sub.newly_mastered || []).length ? `<div style="margin-top:4px;color:var(--success);font-weight:700;">🎉 學習閉環觸發：已自動將 ${sub.newly_mastered.length} 個弱點升級為 🟢 已掌握！</div>` : ""}
+         </div>`
+      : `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+           <label class="btn btn-sm">📷 附加手寫算式/答案紙相片 <input type="file" id="qzPhoto" multiple accept="image/*" class="hidden" /></label>
+           <button class="btn btn-primary" id="btnGradeQuiz" onclick="gradeActiveQuiz('${esc(activeQ.id)}')">✅ 交卷並由 AI 批改</button>
+         </div>`;
+
+    bodyHtml = `
+      <div class="rec-card">
+        <div class="rec-head">
+          <div><b style="font-size:16px;">${esc(activeQ.quiz.title)}</b></div>
+          <button class="btn btn-sm" onclick="printActiveQuiz('${esc(activeQ.id)}')">🖨️ 列印 A4 試卷＋答案</button>
+        </div>
+        ${submitArea}
+        ${qsHtml}
+      </div>
+    `;
+  }
+
+  el.innerHTML = genBar + `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${historyPills}</div>` + bodyHtml;
+}
+
+async function generateQuiz(subj) {
+  if (!(await ensureSecret())) return;
+  const btn = document.getElementById("btnGenQuiz");
+  btn.disabled = true; btn.textContent = "⏳ 出卷中...";
+  try {
+    const res = await apiPost({
+      action: "generateQuiz",
+      student: APP.currentStudent,
+      subject: subj,
+      grade: document.getElementById("gradeSelect").value,
+      focusMode: document.getElementById("qzFocus").value,
+      count: Number(document.getElementById("qzCount").value)
+    });
+    if (!res.ok) throw new Error(res.error);
+    APP.quizzes = res.quizzes;
+    APP.activeQuizId = res.quizId;
+    renderQuizView();
+  } catch (e) {
+    alert("出卷失敗：" + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "⚡ 立即出卷";
+  }
+}
+
+async function gradeActiveQuiz(quizId) {
+  if (!(await ensureSecret())) return;
+  const qObj = APP.quizzes.find(q => q.id === quizId);
+  if (!qObj) return;
+  const answers = {};
+  (qObj.quiz.questions || []).forEach(q => {
+    if (q.type === "mc" && Array.isArray(q.options) && q.options.length) {
+      const checked = document.querySelector(`input[name="q_${q.q_num}"]:checked`);
+      answers[q.q_num] = checked ? checked.value : "";
+    } else {
+      const inp = document.getElementById(`q_inp_${q.q_num}`);
+      answers[q.q_num] = inp ? inp.value.trim() : "";
+    }
+  });
+
+  const files = [];
+  const photoInp = document.getElementById("qzPhoto");
+  if (photoInp && photoInp.files.length) {
+    for (const f of Array.from(photoInp.files)) files.push(await compressImageFile(f));
+  }
+
+  const btn = document.getElementById("btnGradeQuiz");
+  btn.disabled = true; btn.textContent = "⏳ AI 批改中...";
+  try {
+    const res = await apiPost({ action: "gradeQuiz", quizId: quizId, answers: answers, files: files });
+    if (!res.ok) throw new Error(res.error);
+    APP.quizzes = res.quizzes;
+    APP.studentHubs = res.studentHubs;
+    renderQuizView();
+  } catch (e) {
+    alert("批改失敗：" + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "✅ 交卷並由 AI 批改";
+  }
+}
+
+function printActiveQuiz(quizId) {
+  const qObj = APP.quizzes.find(q => q.id === quizId);
+  if (!qObj) return;
+  const qs = qObj.quiz.questions || [];
+  const page1 = `
+    <h2>${esc(qObj.quiz.title)}</h2>
+    <p>學生：${esc(qObj.student)}　科目：${esc(qObj.subject)} (${esc(qObj.grade)})　日期：${esc(qObj.date)}　分數：_________</p>
+    <hr/>
+    ${qs.map(q => `
+      <div style="margin-bottom:16px;">
+        <div><b>${q.q_num}. [${esc(q.topic)}]</b> ${esc(q.question)}</div>
+        ${Array.isArray(q.options) && q.options.length ? `<div style="margin-left:16px;margin-top:4px;">${q.options.map(o => `<div>${esc(o)}</div>`).join("")}</div>` : `<div style="height:36px;border-bottom:1px dashed #999;margin-top:8px;"></div>`}
+      </div>
+    `).join("")}
+  `;
+  const page2 = `
+    <div class="page-break"></div>
+    <h3>【家長對卷紙】${esc(qObj.quiz.title)} — 標準答案與解說</h3>
+    ${qs.map(q => `
+      <div style="margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:6px;">
+        <b>第 ${q.q_num} 題答案：</b>${esc(q.answer)}<br/>
+        <span>詳解：${esc(q.explanation)}</span>
+      </div>
+    `).join("")}
+  `;
+  document.getElementById("printArea").innerHTML = page1 + page2;
+  window.print();
+}
+
+// ==========================================
+// 手動 Modal & CSV 匯出
+// ==========================================
+function toggleManualForm() {
+  const modal = document.getElementById("modalContent");
+  modal.innerHTML = `
+    <h3>✍️ 手動新增溫習紀錄</h3>
+    <div class="input-grid">
+      <select id="mSubj">${SUBJECT_LIST.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
+      <input type="date" id="mDate" value="${new Date().toISOString().slice(0,10)}" />
+      <input type="text" id="mScore" placeholder="分數(選填)" />
+    </div>
+    <input type="text" id="mSum" placeholder="一句話總結" style="width:100%;margin-bottom:8px;" />
+    <textarea id="mUnmastered" rows="2" placeholder="未掌握重點（每行一項）"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" onclick="saveManualRecord()">儲存</button>
+      <button class="btn" onclick="closeModal()">取消</button>
+    </div>
+  `;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+async function saveManualRecord() {
+  if (!(await ensureSecret())) return;
+  const res = await apiPost({
+    action: "createManual",
+    record: {
+      student: APP.currentStudent,
+      grade: document.getElementById("gradeSelect").value,
+      subject: document.getElementById("mSubj").value,
+      date: document.getElementById("mDate").value,
+      score: document.getElementById("mScore").value,
+      entry_type: "daily_voice",
+      summary: document.getElementById("mSum").value,
+      unmastered_items: document.getElementById("mUnmastered").value.split("\n").filter(Boolean)
+    }
+  });
+  if (res.ok) { APP.records = res.records; closeModal(); renderAll(); }
+}
+
+function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
+
+function exportCsv() {
+  const recs = getFilteredRecords();
+  const rows = [["日期", "學生", "科目", "類型", "分數", "總結", "已掌握", "未掌握"]];
+  recs.forEach(r => rows.push([
+    r.date, r.student, r.subject, r.entry_type, r.score,
+    r.summary, (r.mastered_items||[]).join("；"), (r.unmastered_items||[]).join("；")
+  ]));
+  const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `${APP.currentStudent}_溫習紀錄.csv`;
+  a.click();
+}
+</script>
+</body>
+</html>
