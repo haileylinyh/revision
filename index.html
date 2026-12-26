@@ -398,11 +398,14 @@ function esc(str) {
 }
 
 async function apiGet(params) {
-  if (!APP.gasUrl || APP.gasUrl.includes("貼上")) throw new Error("請先於 config.js 設定 GAS_API_URL");
-  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-  const res = await fetch(APP.gasUrl + qs);
-  return await res.json();
-}
+  if (!APP.gasUrl || APP.gasUrl.includes("貼上")) {
+    const inputUrl = prompt("尚未讀取到 config.js，請直接貼上你的 GAS /exec 網址：");
+    if (!inputUrl || !inputUrl.trim().startsWith("https://")) {
+      throw new Error("請提供有效的 GAS /exec 網址");
+    }
+    APP.gasUrl = inputUrl.trim();
+    localStorage.setItem("study_gas_url", APP.gasUrl);
+  }
 
 async function apiPost(payload) {
   if (!APP.gasUrl || APP.gasUrl.includes("貼上")) throw new Error("請先於 config.js 設定 GAS_API_URL");
