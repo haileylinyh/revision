@@ -2,125 +2,134 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hayden 小學溫習・To-Do & AI 錯題腦地圖</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="config.js?v=4"></script>
+  <script src="config.js?v=5"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; background: #f3f5f9; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .mm-h-tree ul { position: relative; padding-left: 18px; border-left: 2px solid #cbd5e1; margin-left: 10px; }
-    .mm-h-tree li { position: relative; margin: 6px 0; }
-    .mm-h-tree li::before { content: ""; position: absolute; left: -18px; top: 12px; width: 14px; height: 2px; background: #cbd5e1; }
     @media print {
       body * { visibility: hidden !important; }
       #printArea, #printArea * { visibility: visible !important; }
-      #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 16px; }
+      #printArea {
+        position: absolute; left: 0; top: 0; width: 100%;
+        padding: 16px; background: #fff; color: #000;
+        display: block !important;
+      }
       .page-break { page-break-before: always; }
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 pb-16">
+<body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <!-- 頂部設定提醒列（僅當未設定 config.js 時顯示） -->
-  <div id="setupUrlBar" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-2 text-sm">
-      <span class="font-bold text-amber-800">🔗 尚未讀取到 GAS 網址：</span>
-      <input id="gasUrlInput" type="url" placeholder="貼上 https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs" />
-      <button onclick="saveGasUrlManual()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold text-xs hover:bg-amber-700">儲存並連線</button>
+  <!-- 全域 Loading 遮罩 -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl p-5 max-w-xs w-full text-center space-y-2.5">
+      <div class="w-9 h-9 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <div id="loadingText" class="text-sm font-bold text-slate-800">AI 處理中，請稍候...</div>
+      <div class="text-[11px] text-slate-400">深度閱卷或拆解多科約需 10–25 秒</div>
     </div>
   </div>
 
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">📚</div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900">Hayden 小學溫習・To-Do & AI 錯題腦地圖</h1>
-          <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-            <span id="statusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">⏳ 準備中...</span>
+  <!-- Toast 提示 -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-sm"></div>
+
+  <!-- 列印專區 -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- 手動設定 GAS URL 黃色列（若 config.js 及 index.html 都未填時顯示） -->
+  <div id="setupUrlBar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-2">
+      <span class="font-bold text-amber-800">🔗 請貼上 GAS Web App (/exec) 網址：</span>
+      <input id="gasUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[220px] rounded-lg border border-amber-300 px-2.5 py-1 bg-white" />
+      <button onclick="saveGasUrlManual()" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold">儲存並連線</button>
+    </div>
+  </div>
+
+  <!-- 頂部導航列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-sm">📚</div>
+          <div>
+            <h1 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">Hayden 小學溫習・To-Do & AI 錯題腦地圖</h1>
+            <div class="flex items-center gap-2 text-[11px] mt-0.5">
+              <span id="statusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">準備中...</span>
+            </div>
           </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="gradeSelect" onchange="onGradeChange()" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold">
+            <option value="P5">小五 (P5)</option>
+            <option value="P6">小六 (P6)</option>
+          </select>
+          <button onclick="loadAllData()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold">🔄 重新整理</button>
+          <select id="identitySelect" onchange="onIdentityChange()" class="rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-800 px-2.5 py-1.5 text-xs font-bold">
+            <option value="parent">👑 家長管理</option>
+            <option value="student">👤 我是 Hayden</option>
+          </select>
         </div>
       </div>
 
+      <!-- 學生標籤 + 5 科切換膠囊 -->
       <div class="flex flex-wrap items-center gap-2">
-        <select id="gradeSelect" onchange="onGradeChange()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
-          <option value="P5">小五 (P5)</option>
-          <option value="P6">小六 (P6)</option>
-        </select>
-        <button onclick="loadAllData()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold">🔄 重新整理</button>
-        <select id="identitySelect" onchange="onIdentityChange()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800">
-          <option value="parent">👑 家長管理</option>
-          <option value="student">👤 我是 Hayden</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- 學生分頁 + 5科膠囊 + 5大功能分頁 -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-1 pb-2.5 space-y-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <div id="studentTabsBar" class="flex items-center gap-1.5"></div>
-        <span class="text-slate-300 hidden sm:inline">|</span>
-        <div id="subjectPillsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="studentTabsBar" class="flex items-center gap-1"></div>
+        <span class="text-slate-300">|</span>
+        <div id="subjectPillsBar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
-      <div id="subViewTabsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 pt-2">
-        <button data-tab="records" onclick="switchSubView('records')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-indigo-600 text-white">📋 學習紀錄與溫習</button>
-        <button data-tab="todos" onclick="switchSubView('todos')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
-          ✅ 家課 / 測驗 To-Do <span id="todoPendingBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500 text-white">0</span>
+      <!-- 子功能分頁 -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        <button onclick="switchSubView('records')" data-tab="records" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-indigo-600 text-white">📋 學習紀錄與溫習</button>
+        <button onclick="switchSubView('todos')" data-tab="todos" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
+          ✅ 家課 / 測驗 To-Do <span id="todoPendingBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
         </button>
-        <button data-tab="mindmap" onclick="switchSubView('mindmap')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">🗺️ 溫習腦地圖</button>
-        <button data-tab="audit" onclick="switchSubView('audit')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">🔍 AI 進度審視</button>
-        <button data-tab="quiz" onclick="switchSubView('quiz')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">📝 針對性 Quiz 卷</button>
+        <button onclick="switchSubView('mindmap')" data-tab="mindmap" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">🗺️ 溫習腦地圖</button>
+        <button onclick="switchSubView('audit')" data-tab="audit" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">🔍 AI 進度審視</button>
+        <button onclick="switchSubView('quiz')" data-tab="quiz" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">📝 針對性 Quiz 卷</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
-    <!-- 方案 A：緊湊型・左右並排＋可收合今日看板 -->
-    <section id="todayDualBoard" class="space-y-1.5">
-      <!-- 迷你頂部收合控制條 -->
-      <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm">
-        <div class="flex items-center gap-2 text-xs">
-          <span class="font-bold text-slate-700">📋 今日看板</span>
-          <span id="dualBoardSummaryText" class="text-[11px] text-slate-500 font-medium">🎯 重點 0 ｜ 📌 待辦 0 項</span>
+    <!-- 方案 A：左右並排＋可收合今日看板 -->
+    <section id="todayDualBoard" class="space-y-2">
+      <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-xs">
+        <div class="flex items-center gap-2 text-xs min-w-0">
+          <span class="font-extrabold text-slate-800 shrink-0">📌 今日看板</span>
+          <span id="dualBoardSummaryText" class="text-[11px] text-slate-500 truncate">🎯 重點 0 ｜ 📌 待辦 0 項</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="openTodoDiaryModal()" class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-semibold">📷 拍手冊</button>
-          <button id="btnToggleDualBoard" onclick="toggleDualBoard()" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">▾ 收合</button>
-        </div>
+        <button id="btnToggleDualBoard" onclick="toggleDualBoard()" class="px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 shrink-0">▾ 收合</button>
       </div>
 
-      <!-- 左右雙拼主體（sm 以上固定左 5 : 右 7 並排） -->
-      <div id="dualBoardGrid" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-        <!-- 左邊：縮小版核心溫習重點 -->
-        <div class="sm:col-span-5 bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-xl p-2.5 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold">🎯 核心溫習重點</span>
-              <span id="focusSubjTag" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 font-semibold">數學</span>
+      <div id="dualBoardGrid" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- 左邊 40%：縮小版 Top 3 核心溫習重點 -->
+        <div class="md:col-span-5 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 text-white p-3 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-extrabold truncate">🎯 核心溫習重點</span>
+              <span id="focusSubjTag" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold shrink-0">數學</span>
             </div>
-            <button onclick="openFocusModal()" class="text-[10px] px-2 py-0.5 rounded-md bg-white/20 hover:bg-white/30 font-semibold">+ 編輯</button>
+            <button onclick="openFocusModal()" class="px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-bold shrink-0">+ 設定</button>
           </div>
-          <div id="compactFocusList" class="space-y-1 text-[11px]"></div>
-          <div id="compactFocusEmpty" class="text-[11px] text-indigo-100/90 py-0.5">
-            暫未設定，按「+ 編輯」或由 AI 審視釘選。
-          </div>
+          <div id="compactFocusList" class="space-y-1 text-xs"></div>
+          <div id="compactFocusEmpty" class="text-[11px] text-white/80">點右上方「+ 設定」或到 AI 審視釘選本週 Top 3 弱點。</div>
         </div>
 
-        <!-- 右邊：最近未完成家課 / 測驗（可直接打勾） -->
-        <div class="sm:col-span-7 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
+        <!-- 右邊 60%：最近未完成家課 / 測驗（可直接打勾） -->
+        <div class="md:col-span-7 rounded-2xl bg-white border border-slate-200 p-3 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-slate-800">📌 近期未完成家課 / 測驗</span>
-              <span id="compactTodoCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 font-bold border border-rose-200">0 項</span>
+              <span class="text-xs font-extrabold text-slate-800">✅ 近期未完成家課 / 測驗</span>
+              <span id="compactTodoCount" class="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">0 項待辦</span>
             </div>
-            <div class="flex items-center gap-1">
-              <button onclick="openTodoFormModal()" class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold">+ 手動加</button>
-              <button onclick="switchSubView('todos')" class="text-[10px] px-2 py-0.5 rounded-md text-indigo-600 hover:bg-indigo-50 font-bold">全部 ➔</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openTodoDiaryModal()" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold">📷 拍手冊</button>
+              <button onclick="switchSubView('todos')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">全部 ➔</button>
             </div>
           </div>
           <div id="compactTodoList" class="space-y-1"></div>
@@ -128,29 +137,27 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- 分頁 1：學習紀錄與溫習（含多模態/批次錄音上載） -->
-    <!-- ===================================== -->
-    <div id="viewRecords" class="space-y-4">
-      <!-- 搜尋與操作工具列 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-          <input id="searchInput" oninput="renderRecordsView()" type="search" placeholder="🔍 搜尋關鍵字、單元、錯題..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48 sm:w-64 bg-slate-50" />
-          <select id="entryTypeFilter" onchange="renderRecordsView()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white">
+    <!-- ===================== 分頁 1：學習紀錄與上傳 ===================== -->
+    <section id="viewRecords" class="space-y-4">
+      <!-- 搜尋與功能工具列 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <input id="searchInput" oninput="renderRecordsView()" type="text" placeholder="🔍 搜尋單元、錯題、分數..." class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs w-44 sm:w-56" />
+          <select id="entryTypeFilter" onchange="renderRecordsView()" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold">
             <option value="">全部類型</option>
             <option value="daily_voice">🎙️ 每日語音</option>
             <option value="homework">📝 功課/工作紙</option>
             <option value="test_paper">💯 測驗/考試卷</option>
-            <option value="syllabus">📚 學校範圍</option>
           </select>
-          <label class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 cursor-pointer px-2 py-1 rounded-lg bg-amber-50 border border-amber-200">
-            <input id="starOnlyChk" type="checkbox" onchange="renderRecordsView()" class="accent-amber-500" /> 🌟 只看精選
+          <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer">
+            <input id="starOnlyChk" onchange="renderRecordsView()" type="checkbox" class="accent-amber-500" /> 🌟 只看精選
           </label>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="openRecordEditModal()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold">+ 手動建紀錄</button>
-          <button onclick="openSyllabusModal()" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">📄 匯入學校範圍</button>
+          <button onclick="openRecordEditModal()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold">+ 手動新增</button>
+          <button onclick="openTodoDiaryModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✨ 拍家課冊自動建 To-Do</button>
+          <button onclick="openSyllabusModal()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">📄 匯入學校範圍</button>
           <div class="inline-flex rounded-xl border border-slate-200 overflow-hidden text-xs">
             <button id="btnToggleTable" onclick="setRecordLayout('table')" class="px-2.5 py-1.5 bg-indigo-600 text-white font-semibold">紀錄表</button>
             <button id="btnToggleCards" onclick="setRecordLayout('cards')" class="px-2.5 py-1.5 bg-white text-slate-600 font-semibold">卡片</button>
@@ -158,386 +165,345 @@
         </div>
       </div>
 
-      <!-- 多模態上載區（保留批次錄音上載 + 多圖/PDF + 單段錄音自動拆多科） -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="font-bold text-sm text-slate-900">📥 上傳功課 / 測驗卷 / 語音總結（單段錄音支援一次講多科，AI 自動分拆）</h2>
-            <p class="text-xs text-slate-500">可選取多張功課相片或 PDF，亦可一次選取多個錄音檔做「批次語音分析」</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="uploadSubjectSelect" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
-              <option value="Auto">🤖 AI 自動分科（可講多科）</option>
+      <!-- 多模態上傳卡片（支援圖片/PDF + 批次聲檔 + 現場錄音 + 文字） -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-extrabold text-slate-900">📥 上傳功課 / 測驗卷 / 語音總結（AI 深度逐題診斷＋自動拆科）</div>
+          <div class="flex items-center gap-2 text-xs">
+            <select id="uploadSubjectSelect" class="rounded-lg border border-slate-200 px-2 py-1 font-bold">
+              <option value="自動">🤖 AI 自動判斷（支援一次錄多科）</option>
               <option value="中國語文">📖 中國語文</option>
               <option value="英文">🔤 英文</option>
               <option value="數學">🔢 數學</option>
               <option value="人文">🌏 人文</option>
               <option value="科學">🔬 科學</option>
             </select>
-            <select id="uploadEntryTypeSelect" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
-              <option value="">🤖 類型自動判斷</option>
+            <select id="uploadEntryTypeSelect" class="rounded-lg border border-slate-200 px-2 py-1 font-semibold">
+              <option value="">自動判斷類型</option>
+              <option value="homework">📝 功課/工作紙</option>
+              <option value="test_paper">💯 測驗/考試卷</option>
               <option value="daily_voice">🎙️ 每日語音總結</option>
-              <option value="homework">📝 功課 / 工作紙</option>
-              <option value="test_paper">💯 測驗 / 考試卷</option>
             </select>
-            <input id="uploadScoreInput" type="text" placeholder="分數(如 84/100)" class="w-28 text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50" />
+            <input id="uploadScoreInput" type="text" placeholder="分數(如 85/100)" class="rounded-lg border border-slate-200 px-2 py-1 w-28" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <!-- 左：選檔 + 批次錄音 + 現場錄音 -->
-          <div class="md:col-span-5 space-y-2.5">
-            <label class="block border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/40 rounded-xl p-3 text-center cursor-pointer transition">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- 左側：選取檔案 / 批次語音 / 現場錄音 -->
+          <div class="space-y-2">
+            <label class="block border-2 border-dashed border-indigo-200 hover:border-indigo-400 rounded-xl p-3 text-center cursor-pointer bg-indigo-50/40">
               <input id="multiFileInput" type="file" accept="image/*,application/pdf,audio/*,.m4a,.mp3,.wav" multiple onchange="handleMultiFilePick(event)" class="hidden" />
-              <div class="text-xs font-bold text-indigo-700">📷 選取相片 / PDF / 多個錄音檔</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">圖片自動壓縮上傳，音檔自動加入批次佇列</div>
+              <div class="text-xs font-bold text-indigo-700">📷 選取相片 / PDF / 錄音檔（可一次多選）</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">圖片自動壓縮；多個錄音檔會自動排入批次處理佇列</div>
             </label>
 
             <div id="filePreviewList" class="flex flex-wrap gap-1.5"></div>
 
-            <!-- 保留原本「批次上載聲檔」功能 -->
-            <div id="batchAudioBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2">
+            <!-- 批次語音佇列 -->
+            <div id="batchAudioBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1.5 text-xs">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-800">📦 批次語音佇列</span>
-                <button onclick="clearBatchAudio()" class="text-[11px] text-amber-700 underline">清空</button>
+                <span class="font-bold text-amber-900">📦 待處理語音佇列</span>
+                <div class="flex gap-1.5">
+                  <button onclick="clearBatchAudio()" class="px-2 py-0.5 rounded bg-white border text-[11px]">清空</button>
+                  <button onclick="runBatchAudioQueue()" class="px-2.5 py-0.5 rounded bg-amber-600 text-white font-bold text-[11px]">▶ 批次逐個分析存檔</button>
+                </div>
               </div>
-              <div id="batchAudioList" class="space-y-1 max-h-32 overflow-y-auto text-xs"></div>
-              <button id="btnRunBatchAudio" onclick="runBatchAudioQueue()" class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">🚀 批次語音逐個分析存檔</button>
+              <div id="batchAudioList" class="space-y-1"></div>
             </div>
 
             <div class="flex items-center gap-2">
-              <button id="btnLiveMic" onclick="toggleLiveMic()" class="flex-1 py-1.5 px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">🎙️ 現場錄音</button>
-              <button id="btnSpeechText" onclick="toggleSpeechToText()" class="flex-1 py-1.5 px-2.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">🗣️ 廣東話轉文字</button>
+              <button id="btnLiveMic" onclick="toggleLiveMic()" class="flex-1 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">🎙️ 現場錄音</button>
+              <button id="btnSpeechText" onclick="toggleSpeechToText()" class="flex-1 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">🗣️ 廣東話轉文字</button>
             </div>
-            <div id="liveMicStatus" class="hidden text-[11px] text-rose-600 font-bold text-center animate-pulse">● 錄音中... 按一下停止並準備分析</div>
+            <div id="liveMicStatus" class="hidden text-[11px] text-rose-600 font-bold text-center animate-pulse">● 正在錄音中... 再按一次停止並加入佇列</div>
           </div>
 
-          <!-- 右：文字/語音引導框 + 分析送出 -->
-          <div class="md:col-span-7 flex flex-col justify-between gap-2">
-            <textarea id="manualTextInput" rows="4" placeholder="💡 可直接打字、貼上老師評語、或配合相片寫補充說明：&#10;• 今天學了什麼內容？&#10;• 我掌握了什麼？&#10;• 還有什麼未掌握／常犯錯？" class="w-full rounded-xl border border-slate-200 p-3 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- 右側：文字補充 & 送出按鈕 -->
+          <div class="flex flex-col justify-between gap-2">
+            <textarea id="manualTextInput" rows="4" placeholder="可輸入或補充內容（例如：今日學咗分數除法、我掌握咗約簡，但唔識異分母應用題...）" class="w-full rounded-xl border border-slate-200 p-2.5 text-xs flex-1"></textarea>
+            <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] text-slate-400">支援 iPhone 捷徑背景分享自動入庫</span>
-              <button id="btnAnalyzeSave" onclick="submitAnalyze()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">✨ AI 分析並存檔</button>
+              <button onclick="submitAnalyze()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">✨ AI 分析並存檔</button>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- 紀錄顯示容器（表格 / 卡片） -->
-      <div id="recordsTableWrap" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm"></div>
+      <!-- 紀錄表 & 卡片顯示區 -->
+      <div id="recordsTableWrap" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-x-auto"></div>
       <div id="recordsCardsWrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </div>
+    </section>
 
-    <!-- ===================================== -->
-    <!-- 分頁 2：家課 / 測驗 To-Do 完整管理頁 -->
-    <!-- ===================================== -->
-    <div id="viewTodos" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-bold text-base text-slate-900">✅ 家課與測驗 To-Do 清單</h2>
-          <p class="text-xs text-slate-500">每天拍家課冊自動建立（含幾星期後測驗與範圍），亦支援隨時手動增刪修改與直接打勾</p>
-        </div>
+    <!-- ===================== 分頁 2：To-Do List ===================== -->
+    <section id="viewTodos" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="todoFilterStatus" onchange="renderTodosView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
-            <option value="all">全部狀態</option>
-            <option value="pending" selected>⏳ 未完成</option>
+          <select id="todoFilterStatus" onchange="renderTodosView()" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold">
+            <option value="pending">⏳ 未完成</option>
             <option value="done">✅ 已完成</option>
+            <option value="all">全部狀態</option>
           </select>
-          <select id="todoFilterType" onchange="renderTodosView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+          <select id="todoFilterType" onchange="renderTodosView()" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold">
             <option value="">全部類型</option>
             <option value="homework">📝 家課</option>
-            <option value="test">⏰ 測驗 / 默書</option>
+            <option value="test">⏰ 測驗/考試</option>
             <option value="revision">📖 溫習任務</option>
           </select>
-          <button onclick="openTodoDiaryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📷 拍家課冊自動建 To-Do</button>
-          <button onclick="openTodoFormModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ 手動新增 To-Do</button>
         </div>
-      </div>
-
-      <div id="todoFullList" class="space-y-2.5"></div>
-    </div>
-
-    <!-- ===================================== -->
-    <!-- 分頁 3：溫習腦地圖 -->
-    <!-- ===================================== -->
-    <div id="viewMindMap" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <h2 class="font-bold text-base text-slate-900">🗺️ 學科溫習腦地圖</h2>
-          <span id="mmSubjectBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">數學</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="mmFilterMode" onchange="renderMindMapView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
-            <option value="all">全部狀態（紅/黃/綠）</option>
-            <option value="red">🔴 只看未掌握 & 常犯錯</option>
-            <option value="scope">🎯 只看學校考試範圍</option>
-          </select>
-          <select id="mmViewMode" onchange="renderMindMapView()" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
-            <option value="tree">🌳 課程樹展開</option>
-            <option value="horizontal">🗺️ 橫向全覽</option>
-            <option value="mistakes">🚨 錯題熱區匯總</option>
-          </select>
-          <button onclick="runBackfillMindMap()" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">🔄 AI 補全歷史腦地圖</button>
+          <button onclick="openTodoDiaryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">📷 拍家課冊自動建 To-Do</button>
+          <button onclick="openTodoFormModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ 手動新增待辦</button>
         </div>
       </div>
+      <div id="todoFullList" class="space-y-2.5"></div>
+    </section>
 
-      <div id="mmContainer" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></div>
-    </div>
-
-    <!-- ===================================== -->
-    <!-- 分頁 4：AI 進度審視 & 學校課程範圍 -->
-    <!-- ===================================== -->
-    <div id="viewAudit" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-bold text-base text-slate-900">🔍 AI 進度審視：<span id="auditSubjectLabel" class="text-indigo-600">數學</span></h2>
-          <p class="text-xs text-slate-500">結合「香港 EDB 框架 × 學校範圍 × 測驗成績 × 未完成 To-Do」，找出盲點與弱項</p>
-        </div>
+    <!-- ===================== 分頁 3：溫習腦地圖 ===================== -->
+    <section id="viewMindMap" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openSyllabusModal()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold">📄 拍學校範圍導入</button>
-          <button onclick="runSyncEdb()" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold">🌐 查閱最新 EDB 課題</button>
-          <button onclick="runAiAudit()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ 立即 AI 審視進度</button>
+          <span id="mmSubjectBadge" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">🔢 數學</span>
+          <select id="mmFilterMode" onchange="renderMindMapView()" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold">
+            <option value="all">顯示全部知識點</option>
+            <option value="red">🔴 只看未掌握 / 常犯錯</option>
+            <option value="scope">🎯 包含學校範圍（含未溫盲點）</option>
+          </select>
+          <select id="mmViewMode" onchange="renderMindMapView()" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold">
+            <option value="tree">🌳 學科課程樹</option>
+            <option value="horizontal">🗺️ 雙欄腦圖全覽</option>
+            <option value="mistakes">🚨 全部錯題深度診斷彙總</option>
+          </select>
+        </div>
+        <button onclick="runBackfillMindMap()" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold">🪄 AI 補全歷史紀錄腦地圖</button>
+      </div>
+      <div id="mmContainer" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs"></div>
+    </section>
+
+    <!-- ===================== 分頁 4：AI 進度審視 ===================== -->
+    <section id="viewAudit" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-700">目前審視科目：<span id="auditSubjectLabel" class="text-indigo-700">數學</span></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openSyllabusModal()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">📄 拍學校範圍導入</button>
+          <button onclick="runSyncEdb()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold">🌐 查閱最新 EDB 課題</button>
+          <button onclick="runAiAudit()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">✨ 立即 AI 審視進度</button>
         </div>
       </div>
+      <div id="auditContentBox"></div>
+      <div id="curriculumListBox" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs"></div>
+    </section>
 
-      <div id="auditContentBox" class="space-y-4"></div>
-      <div id="curriculumListBox" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></div>
-    </div>
-
-    <!-- ===================================== -->
-    <!-- 分頁 5：針對性 Quiz / 試卷生成器 -->
-    <!-- ===================================== -->
-    <div id="viewQuiz" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-bold text-base text-slate-900">📝 針對性 Quiz / 試卷生成器</h2>
-          <p class="text-xs text-slate-500">專門抽出腦地圖裡的「🔴 未掌握」與歷史錯題出題，答對後自動升級為 🟢 已掌握！</p>
-        </div>
+    <!-- ===================== 分頁 5：針對性 Quiz 卷 ===================== -->
+    <section id="viewQuiz" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="quizFocusMode" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
-            <option value="weaknesses">🎯 專攻已知常犯錯 & 未掌握 (🔴)</option>
-            <option value="school_scope">📚 學校及測驗範圍綜合模擬卷</option>
+          <select id="quizFocusMode" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold">
+            <option value="weaknesses">🎯 專攻已知常犯錯與未掌握 (🔴)</option>
+            <option value="school_scope">📚 學校範圍綜合模擬卷</option>
           </select>
-          <select id="quizCountSelect" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
-            <option value="5">5 題（快速練習）</option>
-            <option value="8" selected>8 題（標準溫習）</option>
-            <option value="12">12 題（完整小測）</option>
+          <select id="quizCountSelect" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold">
+            <option value="5">5 題小練</option>
+            <option value="8" selected>8 題標準</option>
+            <option value="12">12 題強化</option>
           </select>
-          <button onclick="generateNewQuiz()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ 生成溫習 Quiz</button>
         </div>
+        <button onclick="generateNewQuiz()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ 生成溫習 Quiz</button>
       </div>
+      <div id="quizListBox" class="space-y-2.5"></div>
+    </section>
 
-      <div id="quizListBox" class="space-y-3"></div>
-    </div>
   </main>
 
-  <!-- ================= Modals ================= -->
+  <!-- ===================== 所有彈出視窗 (Modals) ===================== -->
 
-  <!-- Modal 1: 拍家課冊自動建 To-Do -->
-  <div id="todoDiaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+  <!-- 1. 拍家課冊自動建 To-Do Modal -->
+  <div id="todoDiaryModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">📷 拍家課冊 / 測驗通告自動建 To-Do</h3>
+        <h3 class="font-extrabold text-sm">📷 拍家課冊自動建立 To-Do（含 Deadline 推算）</h3>
         <button onclick="closeModal('todoDiaryModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500">可拍多張手冊照片，AI 會自動辨識每項功課、3 星期後的測驗日期 (Deadline) 及考試範圍！</p>
-      <label class="block border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-4 text-center cursor-pointer">
+      <label class="block border-2 border-dashed border-emerald-200 rounded-xl p-4 text-center cursor-pointer bg-emerald-50/40">
         <input id="diaryFileInput" type="file" accept="image/*,application/pdf" multiple onchange="handleDiaryFilePick(event)" class="hidden" />
-        <span class="text-xs font-bold text-emerald-700">📸 點擊拍照或選取家課冊相片 / PDF</span>
+        <div class="text-xs font-bold text-emerald-700">點擊拍照或選取家課手冊相片</div>
       </label>
       <div id="diaryFilePreview" class="flex flex-wrap gap-1.5"></div>
-      <textarea id="diaryTextInput" rows="3" placeholder="（選填）亦可直接貼上學校電子通告文字，例如：3星期後星期五數學測驗考分數除法..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs"></textarea>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('todoDiaryModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
-        <button onclick="submitDiaryToTodos()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✨ AI 拆解建立 To-Do</button>
+      <textarea id="diaryTextInput" rows="3" placeholder="也可直接貼上或補充文字（如：數學3星期後測驗 P.12-28、英文聽日默書）" class="w-full rounded-xl border border-slate-200 p-2.5 text-xs"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('todoDiaryModal')" class="px-3 py-1.5 rounded-xl border text-xs font-bold">取消</button>
+        <button onclick="submitDiaryToTodos()" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✨ AI 辨識並建立待辦</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 2: 手動新增 / 修改 To-Do -->
-  <div id="todoFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+  <!-- 2. 手動新增 / 修改 To-Do Modal -->
+  <div id="todoFormModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl text-xs">
       <div class="flex items-center justify-between">
-        <h3 id="todoFormTitle" class="font-bold text-base">+ 新增待辦事項</h3>
-        <button onclick="closeModal('todoFormModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 id="todoFormTitle" class="font-extrabold text-sm">+ 新增待辦事項</h3>
+        <button onclick="closeModal('todoFormModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <input id="tfId" type="hidden" />
+      <input type="hidden" id="tfId" />
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">科目</label>
-          <select id="tfSubject" class="w-full rounded-xl border border-slate-200 p-2 text-xs">
-            <option value="中國語文">中國語文</option><option value="英文">英文</option>
-            <option value="數學">數學</option><option value="人文">人文</option><option value="科學">科學</option>
+          <label class="font-bold text-slate-600">科目</label>
+          <select id="tfSubject" class="w-full mt-1 rounded-lg border p-2">
+            <option>中國語文</option><option>英文</option><option>數學</option><option>人文</option><option>科學</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">類型</label>
-          <select id="tfType" class="w-full rounded-xl border border-slate-200 p-2 text-xs">
-            <option value="homework">📝 日常家課</option>
-            <option value="test">⏰ 測驗 / 默書</option>
+          <label class="font-bold text-slate-600">類型</label>
+          <select id="tfType" class="w-full mt-1 rounded-lg border p-2">
+            <option value="homework">📝 家課</option>
+            <option value="test">⏰ 測驗/考試</option>
             <option value="revision">📖 溫習任務</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">標題 *</label>
-        <input id="tfTitle" type="text" placeholder="例如：數學練習冊 P.12-14 或 英文單元小測" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+        <label class="font-bold text-slate-600">待辦標題</label>
+        <input id="tfTitle" type="text" placeholder="例如：數學分數除法測驗" class="w-full mt-1 rounded-lg border p-2" />
       </div>
       <div>
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">範圍 / 備註</label>
-        <textarea id="tfScope" rows="2" placeholder="例如：考第4至6課分數除法及應用題" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+        <label class="font-bold text-slate-600">範圍 / 頁數說明</label>
+        <input id="tfScope" type="text" placeholder="例如：課本 P.12-28、工作紙 3-5" class="w-full mt-1 rounded-lg border p-2" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Deadline 截止日期 *</label>
-          <input id="tfDueDate" type="date" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+          <label class="font-bold text-slate-600">Deadline 日期</label>
+          <input id="tfDueDate" type="date" class="w-full mt-1 rounded-lg border p-2" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">完成狀態</label>
-          <select id="tfStatus" class="w-full rounded-xl border border-slate-200 p-2 text-xs">
+          <label class="font-bold text-slate-600">狀態</label>
+          <select id="tfStatus" class="w-full mt-1 rounded-lg border p-2">
             <option value="pending">⏳ 未完成</option>
             <option value="done">✅ 已完成</option>
           </select>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('todoFormModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
-        <button onclick="saveTodoForm()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">儲存</button>
+        <button onclick="closeModal('todoFormModal')" class="px-3 py-1.5 rounded-xl border font-bold">取消</button>
+        <button onclick="saveTodoForm()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">儲存</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 3: 匯入學校範圍 -->
-  <div id="syllabusModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+  <!-- 3. 匯入學校範圍 Modal -->
+  <div id="syllabusModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl text-xs">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">📄 匯入學校教學／考試範圍</h3>
-        <button onclick="closeModal('syllabusModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 class="font-extrabold text-sm">📄 匯入學校教學進度 / 考試範圍</h3>
+        <button onclick="closeModal('syllabusModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <input id="sylTermInput" type="text" placeholder="學期或考試名稱（例如：P5 上學期考試）" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
-      <label class="block border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-xl p-4 text-center cursor-pointer">
+      <input id="sylTermInput" type="text" value="本學期" placeholder="學期名稱（如：五下期考）" class="w-full rounded-lg border p-2" />
+      <label class="block border-2 border-dashed border-sky-200 rounded-xl p-4 text-center cursor-pointer bg-sky-50/40">
         <input id="sylFileInput" type="file" accept="image/*,application/pdf" multiple onchange="handleSylFilePick(event)" class="hidden" />
-        <span class="text-xs font-bold text-indigo-700">📸 拍照或選取學校範圍紙 / 課本目錄</span>
+        <div class="font-bold text-sky-700">點擊選取學校範圍表相片或 PDF</div>
       </label>
-      <div id="sylFilePreview" class="flex flex-wrap gap-1.5"></div>
-      <textarea id="sylTextInput" rows="3" placeholder="或直接輸入範圍課題文字..." class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
+      <div id="sylFilePreview" class="flex flex-wrap gap-1"></div>
+      <textarea id="sylTextInput" rows="3" placeholder="或直接貼上課本目錄文字..." class="w-full rounded-xl border p-2"></textarea>
       <div class="flex justify-end gap-2">
-        <button onclick="closeModal('syllabusModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
-        <button onclick="submitSyllabus()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">✨ 匯入目前科目</button>
+        <button onclick="closeModal('syllabusModal')" class="px-3 py-1.5 rounded-xl border font-bold">取消</button>
+        <button onclick="submitSyllabus()" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white font-bold">匯入範圍</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 4: 編輯 Top 3 核心重點 -->
-  <div id="focusModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+  <!-- 4. Top 3 核心溫習重點設定 Modal -->
+  <div id="focusModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl text-xs">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">🎯 設定 Top 3 核心溫習重點</h3>
-        <button onclick="closeModal('focusModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 class="font-extrabold text-sm">🎯 設定 Top 3 核心溫習重點</h3>
+        <button onclick="closeModal('focusModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <select id="focusSubjectSelect" onchange="loadFocusModalFields()" class="w-full rounded-xl border border-slate-200 p-2 text-xs font-bold">
-        <option value="中國語文">中國語文</option><option value="英文">英文</option>
-        <option value="數學">數學</option><option value="人文">人文</option><option value="科學">科學</option>
+      <select id="focusSubjectSelect" onchange="loadFocusModalFields()" class="w-full rounded-lg border p-2 font-bold">
+        <option>中國語文</option><option>英文</option><option>數學</option><option>人文</option><option>科學</option>
       </select>
-      <input id="focusInput1" type="text" placeholder="第 1 焦點（例如：分數除法記得倒數）" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
-      <input id="focusInput2" type="text" placeholder="第 2 焦點" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
-      <input id="focusInput3" type="text" placeholder="第 3 焦點" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
+      <input id="focusInput1" type="text" placeholder="第 1 個必溫口訣 / 重點" class="w-full rounded-lg border p-2" />
+      <input id="focusInput2" type="text" placeholder="第 2 個必溫口訣 / 重點" class="w-full rounded-lg border p-2" />
+      <input id="focusInput3" type="text" placeholder="第 3 個必溫口訣 / 重點" class="w-full rounded-lg border p-2" />
       <div class="flex justify-end gap-2">
-        <button onclick="closeModal('focusModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
-        <button onclick="saveFocusModal()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">儲存焦點</button>
+        <button onclick="closeModal('focusModal')" class="px-3 py-1.5 rounded-xl border font-bold">取消</button>
+        <button onclick="saveFocusModal()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">儲存釘選</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 5: 手動新增 / 修改學習紀錄 -->
-  <div id="recordEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-2.5 shadow-xl max-h-[90vh] overflow-y-auto">
+  <!-- 5. 手動新增 / 修改學習紀錄 Modal -->
+  <div id="recordEditModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-2.5 shadow-xl text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="recFormTitle" class="font-bold text-base">+ 手動建立學習紀錄</h3>
-        <button onclick="closeModal('recordEditModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 id="recFormTitle" class="font-extrabold text-sm">✏️ 修改學習紀錄</h3>
+        <button onclick="closeModal('recordEditModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <input id="rfId" type="hidden" />
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <input id="rfDate" type="date" class="rounded-xl border border-slate-200 p-2 text-xs" />
-        <select id="rfSubject" class="rounded-xl border border-slate-200 p-2 text-xs">
-          <option value="中國語文">中國語文</option><option value="英文">英文</option>
-          <option value="數學">數學</option><option value="人文">人文</option><option value="科學">科學</option>
+      <input type="hidden" id="rfId" />
+      <div class="grid grid-cols-3 gap-2">
+        <input id="rfDate" type="date" class="rounded-lg border p-2" />
+        <select id="rfSubject" class="rounded-lg border p-2 font-bold">
+          <option>中國語文</option><option>英文</option><option>數學</option><option>人文</option><option>科學</option>
         </select>
-        <select id="rfEntryType" class="rounded-xl border border-slate-200 p-2 text-xs">
-          <option value="daily_voice">每日溫習</option><option value="homework">功課工作紙</option>
-          <option value="test_paper">測驗試卷</option><option value="syllabus">學校範圍</option>
+        <select id="rfEntryType" class="rounded-lg border p-2">
+          <option value="daily_voice">每日語音</option>
+          <option value="homework">功課/工作紙</option>
+          <option value="test_paper">測驗/考試卷</option>
         </select>
-        <input id="rfScore" type="text" placeholder="分數(選填)" class="rounded-xl border border-slate-200 p-2 text-xs" />
       </div>
-      <input id="rfSummary" type="text" placeholder="一句話總結 *" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
-      <textarea id="rfLearned" rows="2" placeholder="今天學了什麼（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
-      <textarea id="rfMastered" rows="2" placeholder="我掌握了（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
-      <textarea id="rfUnmastered" rows="2" placeholder="未掌握 / 常犯錯（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
-      <textarea id="rfTakeaways" rows="2" placeholder="溫習重點筆記（每行一項）" class="w-full rounded-xl border border-slate-200 p-2 text-xs"></textarea>
-      <input id="rfNextFocus" type="text" placeholder="下次集中改善重點" class="w-full rounded-xl border border-slate-200 p-2 text-xs" />
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('recordEditModal')" class="px-4 py-1.5 rounded-xl border text-xs font-semibold">取消</button>
-        <button onclick="saveRecordForm()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">儲存紀錄</button>
+      <input id="rfScore" type="text" placeholder="測驗分數（選填，如 85/100）" class="w-full rounded-lg border p-2" />
+      <textarea id="rfSummary" rows="2" placeholder="總結" class="w-full rounded-lg border p-2"></textarea>
+      <textarea id="rfLearned" rows="2" placeholder="學了什麼（一行一項）" class="w-full rounded-lg border p-2"></textarea>
+      <textarea id="rfMastered" rows="2" placeholder="已掌握項目（一行一項）" class="w-full rounded-lg border p-2"></textarea>
+      <textarea id="rfUnmastered" rows="2" placeholder="未掌握項目（一行一項）" class="w-full rounded-lg border p-2"></textarea>
+      <textarea id="rfTakeaways" rows="2" placeholder="具體溫習重點 / 公式 / 規則（一行一項）" class="w-full rounded-lg border p-2"></textarea>
+      <input id="rfNextFocus" type="text" placeholder="下一步溫習建議" class="w-full rounded-lg border p-2" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('recordEditModal')" class="px-3 py-1.5 rounded-xl border font-bold">取消</button>
+        <button onclick="saveRecordForm()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">儲存紀錄</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 6: 互動做 Quiz / 批改 / 列印 -->
-  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2 border-b pb-2.5">
+  <!-- 6. Quiz 作答 / 批改 / 列印 Modal -->
+  <div id="quizModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 id="qmTitle" class="font-bold text-base text-slate-900">溫習 Quiz</h3>
-          <div id="qmMeta" class="text-xs text-slate-500 mt-0.5"></div>
+          <h3 id="qmTitle" class="font-extrabold text-base text-slate-900">溫習 Quiz</h3>
+          <div id="qmMeta" class="text-xs text-slate-500"></div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="printCurrentQuiz()" class="px-3 py-1 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">🖨️ 列印 A4 試卷</button>
-          <button onclick="closeModal('quizModal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+          <button onclick="printCurrentQuiz()" class="px-3 py-1 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">🖨️ 列印 A4 試卷＋答案</button>
+          <button onclick="closeModal('quizModal')" class="text-slate-400 font-bold text-base">✕</button>
         </div>
       </div>
-
       <div id="qmResultBox" class="hidden"></div>
       <div id="qmQuestionsBox" class="space-y-3"></div>
-
       <div class="border-t pt-3 flex flex-wrap items-center justify-between gap-2">
-        <label class="text-xs text-indigo-700 font-semibold cursor-pointer bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
+        <label class="px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 text-xs font-bold cursor-pointer">
           <input id="qmPhotoInput" type="file" accept="image/*" multiple onchange="handleQuizPhotoPick(event)" class="hidden" />
-          📷 選填：拍手寫計算紙一併讓 AI 批改
+          📷 拍照上傳手寫算草一併批改
         </label>
-        <div id="qmPhotoPreview" class="text-[11px] text-slate-500"></div>
-        <button id="btnSubmitQuiz" onclick="submitQuizAnswers()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ 交卷由 AI 批改</button>
+        <span id="qmPhotoPreview" class="text-[11px] text-slate-500"></span>
+        <button onclick="submitQuizAnswers()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✅ 交卷給 AI 批改＆更新腦地圖</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 7: 分享連結 -->
-  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+  <!-- 7. 分享連結 Modal -->
+  <div id="shareModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl text-xs">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">🔗 老師 / 導師分享連結</h3>
-        <button onclick="closeModal('shareModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <h3 class="font-extrabold text-sm">🔗 分享學習紀錄給老師／補習導師</h3>
+        <button onclick="closeModal('shareModal')" class="text-slate-400 font-bold">✕</button>
       </div>
-      <input id="shareLinkOutput" type="text" readonly class="w-full rounded-xl border border-slate-200 p-2 text-xs bg-slate-50" />
+      <input id="shareLinkOutput" type="text" readonly class="w-full rounded-lg border bg-slate-50 p-2" />
       <div class="flex justify-end gap-2">
-        <button onclick="copyShareLink()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">複製連結</button>
+        <button onclick="copyShareLink()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">📋 複製連結</button>
       </div>
     </div>
   </div>
 
-  <!-- A4 列印專區 -->
-  <div id="printArea" class="hidden"></div>
-
-  <!-- Toast & Loading -->
-  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
-  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center">
-    <div class="bg-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3">
-      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-      <span id="loadingText" class="text-xs font-bold text-slate-700">AI 處理中，請稍候...</span>
-    </div>
-  </div>
-
-<!-- ===== 第 3 批到此為止（請接著貼上第 4 批在下方）===== -->
-  <script>
+<!-- ===== 第 4 批到此為止（請接著貼上第 5 批在下方）===== -->
+ <script>
 // ==========================================
 // 1. 全域狀態與初始設定
 // ==========================================
@@ -573,14 +539,12 @@ const APP = {
   curriculum: [],
   quizzes: [],
   todos: [],
-  // 上載暫存
-  selectedFiles: [],      // 圖片 / PDF
-  batchAudioQueue: [],    // 批次語音檔
+  selectedFiles: [],
+  batchAudioQueue: [],
   diaryFiles: [],
   sylFiles: [],
   quizPhotos: [],
   activeQuizId: null,
-  // 現場錄音 / 轉文字
   mediaRecorder: null,
   liveChunks: [],
   speechRec: null
@@ -591,7 +555,7 @@ function resolveInitialGasUrl() {
   if (cfg && !cfg.includes("貼上") && cfg.startsWith("https://")) return cfg.trim();
   const saved = localStorage.getItem("study_gas_url") || "";
   if (saved && saved.startsWith("https://")) return saved.trim();
-  return "https://script.google.com/macros/s/AKfycbwFc-2iGpl_PigMQegLIU-tMhe_kKndrJEcz__2xzcpaNXFFTb44l1Oe5GPdPYY31-F/exec";
+  return ""; // 建議直接改為 return "https://script.google.com/macros/s/你的ID/exec";
 }
 
 function saveGasUrlManual() {
@@ -616,7 +580,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================
-// 2. 工具函式（API / 壓縮 / 日期 / Toast）
+// 2. 工具函式（API / 圖片壓縮 / Deadline / Toast）
 // ==========================================
 function setStatus(text, tone = "slate") {
   const el = document.getElementById("statusBadge");
@@ -644,7 +608,7 @@ function showToast(msg) {
   box.textContent = msg;
   box.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
+  toastTimer = setTimeout(() => box.classList.add("hidden"), 3500);
 }
 
 function escapeHtml(str) {
@@ -740,7 +704,7 @@ function fileToBase64Compressed(file) {
 }
 
 // ==========================================
-// 3. 載入資料 & 頂部導航切換
+// 3. 載入資料 & 導航切換
 // ==========================================
 async function loadAllData() {
   try {
@@ -798,10 +762,8 @@ function selectStudent(stu) {
 
 function selectSubject(subj) {
   APP.currentSubject = subj;
-  if (subj !== "全部") {
-    const upSel = document.getElementById("uploadSubjectSelect");
-    if (upSel) upSel.value = subj;
-  }
+  const upSel = document.getElementById("uploadSubjectSelect");
+  if (upSel) upSel.value = subj === "全部" ? "自動" : subj;
   renderAll();
 }
 
@@ -905,7 +867,6 @@ function renderCompactTodayBoard() {
     fEmpty.classList.remove("hidden");
   }
 
-  // 右邊：最近未完成家課 / 測驗（可直接打勾）
   const pending = APP.todos.filter(t =>
     t.student === APP.currentStudent &&
     t.status === "pending" &&
@@ -942,7 +903,7 @@ function renderCompactTodayBoard() {
 }
 
 // ==========================================
-// 5. To-Do List 完整管理（拍照自動建 + 手動增刪改 + 打勾）
+// 5. To-Do List 完整管理
 // ==========================================
 function renderTodosView() {
   const statusF = document.getElementById("todoFilterStatus").value;
@@ -958,7 +919,7 @@ function renderTodosView() {
 
   const box = document.getElementById("todoFullList");
   if (list.length === 0) {
-    box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">沒有符合條件的待辦事項。你可以按右上角「📷 拍家課冊自動建 To-Do」或「+ 手動新增」！</div>`;
+    box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">沒有符合條件的待辦事項。你可以按右上角「📷 拍家課冊自動建 To-Do」或「+ 手動新增待辦」！</div>`;
     return;
   }
 
@@ -993,7 +954,7 @@ async function toggleTodo(id) {
   const target = APP.todos.find(t => t.id === id);
   if (!target) return;
   const nextStatus = target.status === "done" ? "pending" : "done";
-  target.status = nextStatus; // 樂觀更新讓打勾零延遲
+  target.status = nextStatus;
   renderTopBars();
   renderCompactTodayBoard();
   if (APP.subView === "todos") renderTodosView();
@@ -1036,9 +997,7 @@ function openTodoDiaryModal() {
 
 async function handleDiaryFilePick(event) {
   const files = Array.from(event.target.files || []);
-  for (const f of files) {
-    APP.diaryFiles.push(await fileToBase64Compressed(f));
-  }
+  for (const f of files) APP.diaryFiles.push(await fileToBase64Compressed(f));
   event.target.value = "";
   document.getElementById("diaryFilePreview").innerHTML = APP.diaryFiles.map((f, idx) =>
     `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold">📎 ${escapeHtml(f.fileName)} <button onclick="APP.diaryFiles.splice(${idx},1);this.parentElement.remove()" class="text-rose-500 font-bold">×</button></span>`
@@ -1113,7 +1072,7 @@ async function saveTodoForm() {
 }
 
 // ==========================================
-// 6. 多模態上傳（保留批次聲檔 + 多圖/PDF + 單段錄音拆多科）
+// 6. 多模態上傳（批次聲檔 + 多圖/PDF + 單段錄音拆多科）
 // ==========================================
 async function handleMultiFilePick(event) {
   const files = Array.from(event.target.files || []);
@@ -1148,7 +1107,7 @@ function renderUploadPreviews() {
   const bList = document.getElementById("batchAudioList");
   if (APP.batchAudioQueue.length > 0) {
     bBox.classList.remove("hidden");
-    bList.innerHTML = APP.batchAudioQueue.map((item, idx) => {
+    bList.innerHTML = APP.batchAudioQueue.map(item => {
       const st = item.status === "done" ? "✅ 完成" : (item.status === "running" ? "⏳ 分析中" : (item.status === "error" ? "❌ 失敗" : "⏸️ 待處理"));
       return `<div class="flex items-center justify-between bg-white px-2 py-1 rounded border border-amber-200">
         <span class="truncate">🎙️ ${escapeHtml(item.fileName)}</span>
@@ -1209,7 +1168,6 @@ async function submitAnalyze() {
   const eType = document.getElementById("uploadEntryTypeSelect").value;
   const score = document.getElementById("uploadScoreInput").value.trim();
 
-  // 若佇列裡只有 1 個錄音檔且沒有其他圖，也可以按主按鈕一起送出；有多個錄音檔就自動走批次
   if (APP.batchAudioQueue.length > 0 && APP.selectedFiles.length === 0 && !txt) {
     return runBatchAudioQueue();
   }
@@ -1218,7 +1176,7 @@ async function submitAnalyze() {
   }
 
   try {
-    showLoading("AI 正在分析並自動拆科整理...");
+    showLoading("AI 正在深度逐題分析並拆科整理...");
     const res = await apiPost({
       action: "analyze",
       student: APP.currentStudent,
@@ -1243,14 +1201,13 @@ async function submitAnalyze() {
     renderAll();
 
     const extra = res.extractedTodoCount ? `（並順便建立 ${res.extractedTodoCount} 項 To-Do！）` : "";
-    showToast(`✅ 分析完成！已建立 ${res.savedCount || 1} 筆紀錄${extra}`);
+    showToast(`✅ 深度分析完成！已建立 ${res.savedCount || 1} 筆紀錄${extra}`);
   } catch (err) {
     hideLoading();
     showToast("分析失敗：" + err.message);
   }
 }
 
-// 現場錄音 & 廣東話轉文字
 async function toggleLiveMic() {
   const btn = document.getElementById("btnLiveMic");
   const st = document.getElementById("liveMicStatus");
@@ -1279,7 +1236,7 @@ async function toggleLiveMic() {
           status: "pending"
         });
         renderUploadPreviews();
-        showToast("🎙️ 錄音已加入佇列，按「批次語音逐個分析存檔」或「AI 分析」即可！");
+        showToast("🎙️ 錄音已加入佇列，按「批次逐個分析存檔」或「AI 分析」即可！");
       };
       reader.readAsDataURL(blob);
     };
@@ -1318,7 +1275,7 @@ function toggleSpeechToText() {
 }
 
 // ==========================================
-// 7. 學習紀錄表 & 卡片視圖
+// 7. 學習紀錄表（直排操作欄 ＋ 深度逐題錯題 & 乾貨展開）
 // ==========================================
 function setRecordLayout(mode) {
   APP.recordLayout = mode;
@@ -1337,10 +1294,7 @@ function getFilteredRecords() {
     if (APP.currentSubject !== "全部" && r.subject !== APP.currentSubject) return false;
     if (typeF && r.entry_type !== typeF) return false;
     if (starOnly && !r.is_starred) return false;
-    if (kw) {
-      const hay = JSON.stringify(r).toLowerCase();
-      if (!hay.includes(kw)) return false;
-    }
+    if (kw && !JSON.stringify(r).toLowerCase().includes(kw)) return false;
     return true;
   });
 }
@@ -1361,8 +1315,8 @@ function renderRecordsView() {
       <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
         <tr>
           <th class="p-2 sm:p-3 w-20 sm:w-28">日期 / 科目</th>
-          <th class="p-2 sm:p-3">總結 & 掌握度分析</th>
-          <th class="p-2 sm:p-3 w-[36%] sm:w-64">🚨 錯題診斷 / 知識點</th>
+          <th class="p-2 sm:p-3">總結 & 深度溫習筆記</th>
+          <th class="p-2 sm:p-3 w-[36%] sm:w-72">🚨 逐題錯題深挖 & 舉一反三</th>
           <th class="p-2 sm:p-3 w-12 sm:w-14 text-center">操作</th>
         </tr>
       </thead>
@@ -1377,19 +1331,39 @@ function renderRecordsView() {
   }
 }
 
+function renderMistakeCardHtml(m) {
+  return `<div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2 text-[11px] mb-1.5 space-y-1">
+    <div class="font-extrabold text-amber-900">⚠️ ${escapeHtml(m.topic)}</div>
+    ${m.question_excerpt ? `<div class="text-slate-600 italic bg-white/70 rounded px-1.5 py-0.5">原題：${escapeHtml(m.question_excerpt)}</div>` : ""}
+    ${m.student_vs_correct ? `<div class="font-bold text-rose-700 bg-rose-50 rounded px-1.5 py-0.5">${escapeHtml(m.student_vs_correct)}</div>` : ""}
+    <div class="text-slate-700 leading-relaxed">${escapeHtml(m.mistake_reason)}</div>
+    ${m.prevention_tip ? `<div class="text-emerald-800 font-semibold">💡 口訣：${escapeHtml(m.prevention_tip)}</div>` : ""}
+    ${m.mini_practice ? `<div class="text-indigo-800 bg-indigo-50/80 border border-indigo-100 rounded px-1.5 py-1 font-semibold">🎯 小練：${escapeHtml(m.mini_practice)}</div>` : ""}
+  </div>`;
+}
+
 function renderRecordTableRow(r) {
   const icon = SUBJECT_ICONS[r.subject] || "📘";
-  const mistakesHtml = (r.mistake_diagnostics || []).map(m =>
-    `<div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5 text-[11px] mb-1">
-      <div class="font-bold text-amber-900">⚠️ ${escapeHtml(m.topic)}</div>
-      <div class="text-slate-700">${escapeHtml(m.mistake_reason)}</div>
-      ${m.prevention_tip ? `<div class="text-emerald-700 font-semibold">💡 ${escapeHtml(m.prevention_tip)}</div>` : ""}
-    </div>`
-  ).join("");
-
+  const mistakesHtml = (r.mistake_diagnostics || []).map(renderMistakeCardHtml).join("");
   const filesHtml = (r.attachment_urls || []).map((u, i) =>
     `<a href="${escapeHtml(u)}" target="_blank" class="inline-block px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold text-[11px] mr-1">🖼️ 原卷${i + 1}</a>`
   ).join("");
+
+  const hasDeepDetails = (r.section_breakdown && r.section_breakdown.length) ||
+    (r.key_takeaways && r.key_takeaways.length) ||
+    (r.teacher_feedback && r.teacher_feedback.length) ||
+    r.ai_reflection_prompt || r.raw_transcript;
+
+  const deepHtml = hasDeepDetails ? `<details class="mt-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+    <summary class="cursor-pointer font-bold text-indigo-700 select-none">📖 展開深度分析（分部表現・乾貨重點・家長陪讀建議）</summary>
+    <div class="mt-2 space-y-2 text-slate-700">
+      ${r.section_breakdown && r.section_breakdown.length ? `<div><div class="font-bold text-slate-800">📊 分部表現：</div><ul class="list-disc pl-4 space-y-0.5">${r.section_breakdown.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.key_takeaways && r.key_takeaways.length ? `<div><div class="font-bold text-indigo-800">💎 必背乾貨重點：</div><ul class="list-disc pl-4 space-y-0.5">${r.key_takeaways.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.teacher_feedback && r.teacher_feedback.length ? `<div><div class="font-bold text-emerald-800">👨‍👩‍👦 家長陪讀步驟：</div><ul class="list-disc pl-4 space-y-0.5">${r.teacher_feedback.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.ai_reflection_prompt ? `<div class="bg-purple-50 border border-purple-100 rounded-lg p-1.5 text-purple-900"><span class="font-bold">🤔 思考小任務：</span>${escapeHtml(r.ai_reflection_prompt)}</div>` : ""}
+      ${r.raw_transcript ? `<div class="text-slate-500 border-t pt-1"><span class="font-bold">📝 原文／試卷詳述：</span>${escapeHtml(r.raw_transcript)}</div>` : ""}
+    </div>
+  </details>` : "";
 
   return `<tr class="hover:bg-slate-50/70 align-top">
     <td class="p-2 sm:p-3 space-y-1">
@@ -1405,6 +1379,7 @@ function renderRecordTableRow(r) {
       ${r.unmastered_items.length ? `<div class="text-[11px] text-rose-600"><span class="font-bold">🔴 未掌握：</span>${r.unmastered_items.map(escapeHtml).join("、")}</div>` : ""}
       ${r.next_focus ? `<div class="text-[11px] text-indigo-700 font-semibold">🎯 下步：${escapeHtml(r.next_focus)}</div>` : ""}
       ${filesHtml ? `<div class="pt-0.5">${filesHtml}</div>` : ""}
+      ${deepHtml}
       ${(r.teacher_comments || []).map(c => `<div class="text-[11px] bg-purple-50 text-purple-800 px-2 py-1 rounded-lg">💬 ${escapeHtml(c.author)}: ${escapeHtml(c.text)}</div>`).join("")}
     </td>
     <td class="p-2 sm:p-3">
@@ -1439,6 +1414,7 @@ function renderRecordCard(r) {
     <div class="font-bold text-sm text-slate-900">${escapeHtml(r.summary)}</div>
     ${r.mastered_items.length ? `<div class="text-xs text-emerald-700">🟢 ${r.mastered_items.map(escapeHtml).join("、")}</div>` : ""}
     ${r.unmastered_items.length ? `<div class="text-xs text-rose-600">🔴 ${r.unmastered_items.map(escapeHtml).join("、")}</div>` : ""}
+    ${(r.mistake_diagnostics || []).map(renderMistakeCardHtml).join("")}
     <div class="flex items-center justify-between pt-2 border-t text-xs">
       <div>${(r.attachment_urls || []).map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" class="text-sky-600 font-semibold mr-2">🖼️ 原卷${i+1}</a>`).join("")}</div>
       <div class="flex gap-2">
@@ -1538,16 +1514,10 @@ function renderMindMapView() {
   if (viewMode === "mistakes") {
     const allM = [];
     recs.forEach(r => (r.mistake_diagnostics || []).forEach(m => allM.push({ date: r.date, ...m })));
-    box.innerHTML = allM.length ? `<div class="space-y-2">${allM.map(m =>
-      `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs">
-        <div class="font-bold text-amber-900">🚨 [${escapeHtml(m.date)}] ${escapeHtml(m.topic)}</div>
-        <div class="text-slate-700 mt-0.5">錯因：${escapeHtml(m.mistake_reason)}</div>
-        ${m.prevention_tip ? `<div class="text-emerald-700 font-semibold mt-0.5">💡 防錯口訣：${escapeHtml(m.prevention_tip)}</div>` : ""}
-      </div>`).join("")}</div>` : `<div class="text-xs text-slate-400 text-center py-6">此科暫無錯題紀錄。</div>`;
+    box.innerHTML = allM.length ? `<div class="space-y-2">${allM.map(m => renderMistakeCardHtml({ ...m, topic: `[${m.date}] ${m.topic}` })).join("")}</div>` : `<div class="text-xs text-slate-400 text-center py-6">此科暫無錯題紀錄。</div>`;
     return;
   }
 
-  // 聚合結構：strand -> skill -> points[]
   const tree = {};
   (fw.strands || []).forEach(st => { tree[st] = {}; });
   recs.forEach(r => {
@@ -1600,7 +1570,7 @@ function renderMindMapView() {
     </div>`;
   }).join("");
 
-  box.innerHTML = `<div class="${viewMode === "horizontal" ? "mm-h-tree grid grid-cols-1 md:grid-cols-2 gap-3" : "space-y-3"}">${strandsHtml}</div>`;
+  box.innerHTML = `<div class="${viewMode === "horizontal" ? "grid grid-cols-1 md:grid-cols-2 gap-3" : "space-y-3"}">${strandsHtml}</div>`;
 }
 
 async function cycleMastery(subject, key, nextStatus) {
@@ -1927,4 +1897,4 @@ function closeModal(id) {
 }
 </script>
 </body>
-</html>
+</html> 
