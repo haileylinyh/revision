@@ -356,6 +356,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const idSel = document.getElementById("identitySelect");
   if ([...idSel.options].some(o => o.value === APP.identity)) idSel.value = APP.identity;
   const p = new URLSearchParams(window.location.search);
+  if (p.get("view")) APP.currentView = p.get("view");
   if (p.get("mode") === "share" || p.get("mode") === "coach") {
     APP.isShareMode = true;
     APP.shareParams = { student: p.get("student") || STUDENT_NAME, ids: p.get("ids"), sig: p.get("sig") };
