@@ -1353,19 +1353,28 @@ function renderRecordsView() {
       tWrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">尚無學習紀錄，可用上方語音/相片功能建立第一筆！</div>`;
       return;
     }
-    tWrap.innerHTML = `<table class="w-full text-left border-collapse text-xs">
-      <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
-        <tr>
-          <th class="p-2 sm:p-3 w-20 sm:w-28">日期 / 科目</th>
-          <th class="p-2 sm:p-3">總結 & 深度溫習筆記</th>
-          <th class="p-2 sm:p-3 w-[36%] sm:w-72">🚨 逐題錯題深挖 & 舉一反三</th>
-          <th class="p-2 sm:p-3 w-12 sm:w-14 text-center">操作</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-slate-100">
-        ${recs.map(r => renderRecordTableRow(r)).join("")}
-      </tbody>
-    </table>`;
+    tWrap.innerHTML = `
+      <!-- 電腦 / iPad 寬版四欄表格 -->
+      <div class="hidden md:block">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th class="p-3 w-28">日期 / 科目</th>
+              <th class="p-3">總結 & 深度溫習筆記</th>
+              <th class="p-3 w-[34%]">🚨 逐題錯題深挖 & 舉一反三</th>
+              <th class="p-3 w-14 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${recs.map(r => renderRecordTableRow(r)).join("")}
+          </tbody>
+        </table>
+      </div>
+      <!-- 手機寬鬆版：日期置頂 ＋ 總結與錯題上下並排（釋放 3 倍寬度） -->
+      <div class="md:hidden divide-y divide-slate-200">
+        ${recs.map(r => renderMobileRecordRow(r)).join("")}
+      </div>
+    `;
   } else {
     tWrap.classList.add("hidden");
     cWrap.classList.remove("hidden");
@@ -1373,15 +1382,105 @@ function renderRecordsView() {
   }
 }
 
-function renderMistakeCardHtml(m) {
-  return `<div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2 text-[11px] mb-1.5 space-y-1">
-    <div class="font-extrabold text-amber-900">⚠️ ${escapeHtml(m.topic)}</div>
-    ${m.question_excerpt ? `<div class="text-slate-600 italic bg-white/70 rounded px-1.5 py-0.5">原題：${escapeHtml(m.question_excerpt)}</div>` : ""}
-    ${m.student_vs_correct ? `<div class="font-bold text-rose-700 bg-rose-50 rounded px-1.5 py-0.5">${escapeHtml(m.student_vs_correct)}</div>` : ""}
-    <div class="text-slate-700 leading-relaxed">${escapeHtml(m.mistake_reason)}</div>
-    ${m.prevention_tip ? `<div class="text-emerald-800 font-semibold">💡 口訣：${escapeHtml(m.prevention_tip)}</div>` : ""}
-    ${m.mini_practice ? `<div class="text-indigo-800 bg-indigo-50/80 border border-indigo-100 rounded px-1.5 py-1 font-semibold">🎯 小練：${escapeHtml(m.mini_practice)}</div>` : ""}
+function renderDeepDetailsHtml(r) {
+  const hasDeep = (r.section_breakdown && r.section_breakdown.length) ||
+    (r.key_takeaways && r.key_takeaways.length) ||
+    (r.teacher_feedback && r.teacher_feedback.length) ||
+    r.ai_reflection_prompt || r.raw_transcript;
+  if (!hasDeep) return "";
+
+  return `<details class="mt-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+    <summary class="cursor-pointer font-bold text-indigo-700 select-none outline-none">📖 展開深度筆記 & 家長指導</summary>
+    <div class="mt-2 space-y-2 text-slate-700 leading-relaxed">
+      ${r.section_breakdown && r.section_breakdown.length ? `<div><div class="font-bold text-slate-800">📊 分部表現：</div><ul class="list-disc pl-4 space-y-0.5">${r.section_breakdown.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.key_takeaways && r.key_takeaways.length ? `<div><div class="font-bold text-indigo-800">💎 核心必背重點：</div><ul class="list-disc pl-4 space-y-0.5">${r.key_takeaways.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.teacher_feedback && r.teacher_feedback.length ? `<div><div class="font-bold text-emerald-800">👨‍👩‍👦 家長陪讀步驟：</div><ul class="list-disc pl-4 space-y-0.5">${r.teacher_feedback.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.ai_reflection_prompt ? `<div class="bg-purple-50 border border-purple-100 rounded-lg p-2 text-purple-900"><span class="font-bold">🤔 思考小任務：</span>${escapeHtml(r.ai_reflection_prompt)}</div>` : ""}
+      ${r.raw_transcript ? `<div class="text-slate-500 border-t pt-1.5"><span class="font-bold">📝 原文／試卷詳述：</span>${escapeHtml(r.raw_transcript)}</div>` : ""}
+    </div>
+  </details>`;
+}
+
+function renderActionButtonsVertical(r) {
+  return `<div class="flex flex-col items-center gap-1.5">
+    <button onclick="toggleStarRecord('${escapeHtml(r.id)}')" title="精選" class="w-8 h-7 rounded border text-xs flex items-center justify-center ${r.is_starred ? "bg-amber-50 border-amber-300" : "bg-white hover:bg-slate-50"}">${r.is_starred ? "🌟" : "☆"}</button>
+    <button onclick="openRecordEditModal('${escapeHtml(r.id)}')" title="修改" class="w-8 h-7 rounded border bg-white hover:bg-slate-50 text-xs flex items-center justify-center">✏️</button>
+    <button onclick="openShareModal('${escapeHtml(r.id)}')" title="分享連結" class="w-8 h-7 rounded border bg-white hover:bg-slate-50 text-xs flex items-center justify-center">🔗</button>
+    <button onclick="deleteRecord('${escapeHtml(r.id)}')" title="刪除" class="w-8 h-7 rounded border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 text-xs flex items-center justify-center">🗑️</button>
+    <button onclick="promptCommentRecord('${escapeHtml(r.id)}')" title="加家長/老師評語" class="w-9 py-1 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold flex flex-col items-center justify-center leading-tight">
+      <span class="text-[11px]">💬</span>
+      <span class="text-[9px]">評語</span>
+    </button>
   </div>`;
+}
+
+function renderMobileRecordRow(r) {
+  const icon = SUBJECT_ICONS[r.subject] || "📘";
+  const mistakesHtml = (r.mistake_diagnostics || []).map(renderMistakeCardHtml).join("");
+  const filesHtml = (r.attachment_urls || []).map((u, i) =>
+    `<a href="${escapeHtml(u)}" target="_blank" class="inline-block px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold text-[11px] mr-1">🖼️ 原卷${i + 1}</a>`
+  ).join("");
+
+  return `<div class="p-3.5 space-y-2.5 bg-white">
+    <!-- 頂部整潔橫條：日期 + 科目 + 類型 + 分數 -->
+    <div class="flex flex-wrap items-center gap-1.5 pb-1.5 border-b border-slate-100 text-xs">
+      <span class="font-bold text-slate-700">${escapeHtml(r.date)}</span>
+      <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[11px]">${icon} ${escapeHtml(r.subject)}</span>
+      <span class="text-[11px] text-slate-500">${ENTRY_LABELS[r.entry_type] || r.entry_type}</span>
+      ${r.score ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-[11px]">💯 ${escapeHtml(r.score)}</span>` : ""}
+    </div>
+
+    <!-- 主體：左側佔滿大空間，右側保留直排操作列 -->
+    <div class="flex items-start gap-3">
+      <div class="flex-1 min-w-0 space-y-2">
+        <div class="font-bold text-slate-900 text-sm leading-relaxed">${escapeHtml(r.summary)}</div>
+        ${r.learned_topics.length ? `<div class="text-xs text-slate-600 leading-relaxed"><span class="font-bold text-slate-700">📘 學了：</span>${r.learned_topics.map(escapeHtml).join("、")}</div>` : ""}
+        ${r.mastered_items.length ? `<div class="text-xs text-emerald-700 leading-relaxed"><span class="font-bold">🟢 掌握：</span>${r.mastered_items.map(escapeHtml).join("、")}</div>` : ""}
+        ${r.unmastered_items.length ? `<div class="text-xs text-rose-600 leading-relaxed"><span class="font-bold">🔴 未掌握：</span>${r.unmastered_items.map(escapeHtml).join("、")}</div>` : ""}
+        ${r.next_focus ? `<div class="text-xs text-indigo-700 font-semibold leading-relaxed">🎯 下步：${escapeHtml(r.next_focus)}</div>` : ""}
+        ${filesHtml ? `<div>${filesHtml}</div>` : ""}
+        ${mistakesHtml ? `<div class="pt-1">${mistakesHtml}</div>` : ""}
+        ${renderDeepDetailsHtml(r)}
+        ${(r.teacher_comments || []).map(c => `<div class="text-xs bg-purple-50 text-purple-800 px-2.5 py-1.5 rounded-lg">💬 ${escapeHtml(c.author)}: ${escapeHtml(c.text)}</div>`).join("")}
+      </div>
+      <div class="shrink-0">
+        ${renderActionButtonsVertical(r)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderRecordTableRow(r) {
+  const icon = SUBJECT_ICONS[r.subject] || "📘";
+  const mistakesHtml = (r.mistake_diagnostics || []).map(renderMistakeCardHtml).join("");
+  const filesHtml = (r.attachment_urls || []).map((u, i) =>
+    `<a href="${escapeHtml(u)}" target="_blank" class="inline-block px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold text-[11px] mr-1">🖼️ 原卷${i + 1}</a>`
+  ).join("");
+
+  return `<tr class="hover:bg-slate-50/70 align-top">
+    <td class="p-3 space-y-1">
+      <div class="font-bold text-slate-800">${escapeHtml(r.date)}</div>
+      <div class="inline-block px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[11px]">${icon} ${escapeHtml(r.subject)}</div>
+      <div class="text-[11px] text-slate-500">${ENTRY_LABELS[r.entry_type] || r.entry_type}</div>
+      ${r.score ? `<div class="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-[11px]">💯 ${escapeHtml(r.score)}</div>` : ""}
+    </td>
+    <td class="p-3 space-y-1.5">
+      <div class="font-bold text-slate-900 text-sm">${escapeHtml(r.summary)}</div>
+      ${r.learned_topics.length ? `<div class="text-[11px] text-slate-600"><span class="font-bold text-slate-700">📘 學了：</span>${r.learned_topics.map(escapeHtml).join("、")}</div>` : ""}
+      ${r.mastered_items.length ? `<div class="text-[11px] text-emerald-700"><span class="font-bold">🟢 掌握：</span>${r.mastered_items.map(escapeHtml).join("、")}</div>` : ""}
+      ${r.unmastered_items.length ? `<div class="text-[11px] text-rose-600"><span class="font-bold">🔴 未掌握：</span>${r.unmastered_items.map(escapeHtml).join("、")}</div>` : ""}
+      ${r.next_focus ? `<div class="text-[11px] text-indigo-700 font-semibold">🎯 下步：${escapeHtml(r.next_focus)}</div>` : ""}
+      ${filesHtml ? `<div class="pt-0.5">${filesHtml}</div>` : ""}
+      ${renderDeepDetailsHtml(r)}
+      ${(r.teacher_comments || []).map(c => `<div class="text-[11px] bg-purple-50 text-purple-800 px-2 py-1 rounded-lg">💬 ${escapeHtml(c.author)}: ${escapeHtml(c.text)}</div>`).join("")}
+    </td>
+    <td class="p-3">
+      ${mistakesHtml || `<span class="text-[11px] text-slate-400">無錯題紀錄</span>`}
+    </td>
+    <td class="p-2 text-center align-top">
+      ${renderActionButtonsVertical(r)}
+    </td>
+  </tr>`;
 }
 
 function renderRecordTableRow(r) {
