@@ -1340,7 +1340,14 @@ function getFilteredRecords() {
     return true;
   });
 }
-
+function renderMistakeCardHtml(m) {
+  return `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-xs mb-1.5 space-y-0.5">
+    <div class="font-bold text-amber-900">⚠️ ${escapeHtml(m.topic || "錯題")} ${m.error_type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200/70 ml-1">${escapeHtml(m.error_type)}</span>` : ""}</div>
+    <div class="text-slate-700">${escapeHtml(m.mistake_reason || "")}</div>
+    ${m.prevention_tip ? `<div class="text-emerald-700 font-semibold">💡 ${escapeHtml(m.prevention_tip)}</div>` : ""}
+    ${m.drill_advice ? `<div class="text-indigo-700">🎯 舉一反三：${escapeHtml(m.drill_advice)}</div>` : ""}
+  </div>`;
+}
 function renderRecordsView() {
   const recs = getFilteredRecords();
   const tWrap = document.getElementById("recordsTableWrap");
