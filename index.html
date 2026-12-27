@@ -736,6 +736,7 @@ async function loadAllData() {
 
     setStatus(`🟢 已連線 (${APP.currentStudent})`, "green");
     renderAll();
+    processPendingPhoneAudio(data.audioQueue || []);
   } catch (err) {
     setStatus("🔴 連線失敗", "red");
     showToast("載入失敗：" + err.message);
@@ -970,6 +971,26 @@ async function toggleTodo(id) {
     showToast("更新狀態失敗：" + err.message);
     loadAllData();
   }
+  async function processPendingPhoneAudio(queue) {
+  if (!Array.isArray(queue) || queue.length === 0) return;
+  try {
+    showLoading(`🎙️ 收到 ${queue.length} 段 iPhone 語音，正在背景快速 AI 分析...`);
+    const res = await apiPost({ action: "processAudioQueue" });
+    hideLoading();
+    if (res && res.ok) {
+      if (res.records) APP.records = res.records;
+      if (res.studentHubs) APP.studentHubs = res.studentHubs;
+      if (res.todos) APP.todos = res.todos;
+      renderAll();
+      showToast(`✅ iPhone 語音分析完成！（共 ${res.savedCount || 1} 筆）`);
+      if (queue.length > 1) processPendingPhoneAudio(queue.slice(1));
+    } else if (res && res.error) {
+      showToast("語音分析失敗：" + res.error);
+    }
+  } catch (e) {
+    hideLoading();
+  }
+}
 }
 
 async function deleteTodo(id) {
