@@ -1355,10 +1355,10 @@ function renderRecordTableRow(r) {
     r.ai_reflection_prompt || r.raw_transcript;
 
   const deepHtml = hasDeepDetails ? `<details class="mt-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
-    <summary class="cursor-pointer font-bold text-indigo-700 select-none">📖 展開深度分析（分部表現・乾貨重點・家長陪讀建議）</summary>
+    <summary class="cursor-pointer font-bold text-indigo-700 select-none">📖 展開深度分析（分部表現・核心必背重點・家長陪讀建議）</summary>
     <div class="mt-2 space-y-2 text-slate-700">
       ${r.section_breakdown && r.section_breakdown.length ? `<div><div class="font-bold text-slate-800">📊 分部表現：</div><ul class="list-disc pl-4 space-y-0.5">${r.section_breakdown.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
-      ${r.key_takeaways && r.key_takeaways.length ? `<div><div class="font-bold text-indigo-800">💎 必背乾貨重點：</div><ul class="list-disc pl-4 space-y-0.5">${r.key_takeaways.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
+      ${r.key_takeaways && r.key_takeaways.length ? `<div><div class="font-bold text-indigo-800">💎 核心必背重點：</div><ul class="list-disc pl-4 space-y-0.5">${r.key_takeaways.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
       ${r.teacher_feedback && r.teacher_feedback.length ? `<div><div class="font-bold text-emerald-800">👨‍👩‍👦 家長陪讀步驟：</div><ul class="list-disc pl-4 space-y-0.5">${r.teacher_feedback.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : ""}
       ${r.ai_reflection_prompt ? `<div class="bg-purple-50 border border-purple-100 rounded-lg p-1.5 text-purple-900"><span class="font-bold">🤔 思考小任務：</span>${escapeHtml(r.ai_reflection_prompt)}</div>` : ""}
       ${r.raw_transcript ? `<div class="text-slate-500 border-t pt-1"><span class="font-bold">📝 原文／試卷詳述：</span>${escapeHtml(r.raw_transcript)}</div>` : ""}
