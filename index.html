@@ -743,6 +743,27 @@ async function loadAllData() {
   }
 }
 
+async function processPendingPhoneAudio(queue) {
+  if (!Array.isArray(queue) || queue.length === 0) return;
+  try {
+    showLoading(`🎙️ 收到 ${queue.length} 段 iPhone 語音，正在背景快速 AI 分析...`);
+    const res = await apiPost({ action: "processAudioQueue" });
+    hideLoading();
+    if (res && res.ok) {
+      if (res.records) APP.records = res.records;
+      if (res.studentHubs) APP.studentHubs = res.studentHubs;
+      if (res.todos) APP.todos = res.todos;
+      renderAll();
+      showToast(`✅ iPhone 語音分析完成！（共 ${res.savedCount || 1} 筆）`);
+      if (queue.length > 1) processPendingPhoneAudio(queue.slice(1));
+    } else if (res && res.error) {
+      showToast("語音分析失敗：" + res.error);
+    }
+  } catch (e) {
+    hideLoading();
+  }
+}
+
 function onGradeChange() {
   APP.currentGrade = document.getElementById("gradeSelect").value;
   localStorage.setItem("study_grade", APP.currentGrade);
